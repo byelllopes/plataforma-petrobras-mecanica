@@ -9,6 +9,7 @@ from app.db import (
     create_usuario,
     verify_usuario_pin,
 )
+from app.utils.explainer import resolve_gemini_api_key, SESSION_KEY_NAME
 
 
 CUSTOM_CSS = """
@@ -233,16 +234,6 @@ def get_quick_stats(user_id: int) -> dict:
     }
 
 
-def _get_default_gemini_key() -> str:
-    env_key = os.environ.get("GEMINI_API_KEY", "")
-    if env_key:
-        return env_key
-    try:
-        return st.secrets.get("GEMINI_API_KEY", "")
-    except Exception:
-        return ""
-
-
 def render_sidebar() -> dict:
     """
     Renderiza a barra lateral com seletor/cadastro multiusuário (com PIN opcional),
@@ -343,19 +334,29 @@ def render_sidebar() -> dict:
         )
 
         st.divider()
-        st.markdown("**🤖 IA Opcional (Explicação Dinâmica)**")
-        default_key = st.session_state.get("gemini_api_key", _get_default_gemini_key())
-        key_in = st.text_input(
-            "GEMINI_API_KEY (opcional)",
-            value=default_key,
+        st.markdown("**🤖 IA Opcional (Chave por Sessão)**")
+        st.text_input(
+            "Sua GEMINI_API_KEY (opcional)",
             type="password",
-            help="Sem chave, usa explicações técnicas guiadas 100% offline. Com chave Gemini, gera resoluções algébricas sob demanda.",
+            key=SESSION_KEY_NAME,
+            placeholder="Cole sua chave AIza...",
+            help="Fica salva apenas na memória desta sessão do navegador (nunca no banco de dados ou no Git).",
         )
-        st.session_state["gemini_api_key"] = key_in.strip()
-        if key_in.strip():
-            st.caption("🟢 Modo Híbrido + Gemini ativado")
+
+        _, key_origin = resolve_gemini_api_key()
+        if key_origin == "sessao":
+            st.caption("🟢 Usando sua chave pessoal desta sessão")
+        elif key_origin in ("ambiente", "secrets"):
+            st.caption("🟡 Usando chave do ambiente/servidor (cole a sua acima para usar sua própria cota)")
         else:
             st.caption("⚪ Modo Offline Técnico Guiado ativo")
+
+        with st.expander("🔑 Como pegar e inserir sua chave", expanded=False):
+            st.markdown(
+                "1. Acesse o **Google AI Studio** ([aistudio.google.com](https://aistudio.google.com)) com sua conta Google e clique em **Get API key** / **Criar chave de API**.\n"
+                "2. Copie a chave gerada e cole no campo **Sua GEMINI_API_KEY (opcional)** acima.\n"
+                "3. Use o botão de explicação por IA nas questões — a chave fica ativa apenas nesta sessão do navegador e não usa a cota de outros usuários."
+            )
 
     if is_locked:
         st.warning(

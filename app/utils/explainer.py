@@ -1,5 +1,4 @@
 import os
-import json
 import base64
 import unicodedata
 import requests
@@ -7,10 +6,77 @@ import requests
 from app.utils.pdf_generator import load_teoria
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SESSION_KEY_NAME = "user_gemini_api_key"
 
 
 def _norm(s: str) -> str:
     return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii").lower()
+
+
+def _read_dotenv_key() -> str:
+    """Lê GEMINI_API_KEY de um arquivo .env local (se existir) sem alterar os.environ globalmente."""
+    env_path = os.path.join(BASE_DIR, ".env")
+    if not os.path.exists(env_path):
+        return ""
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for raw_line in f:
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                if k.strip() == "GEMINI_API_KEY":
+                    return v.strip().strip('"').strip("'")
+    except Exception:
+        return ""
+    return ""
+
+
+def _read_streamlit_session_key() -> str:
+    try:
+        import streamlit as st
+        val = st.session_state.get(SESSION_KEY_NAME, "")
+        return str(val).strip() if val else ""
+    except Exception:
+        return ""
+
+
+def _read_streamlit_secret_key() -> str:
+    try:
+        import streamlit as st
+        val = st.secrets.get("GEMINI_API_KEY", "")
+        return str(val).strip() if val else ""
+    except Exception:
+        return ""
+
+
+def resolve_gemini_api_key(session_key: str = None) -> tuple:
+    """
+    Resolve a GEMINI_API_KEY respeitando estritamente a ordem de prioridade:
+      1. Chave informada pelo usuário na sessão atual (st.session_state["user_gemini_api_key"]).
+      2. Chave do ambiente local (os.getenv("GEMINI_API_KEY") / .env) ou st.secrets.get("GEMINI_API_KEY"),
+         somente se o campo da sessão estiver vazio.
+      3. Modo offline ("", "offline") caso nenhuma chave esteja presente.
+
+    A chave nunca é persistida no SQLite, em arquivos ou em logs.
+    """
+    # 1. Prioridade máxima: chave da sessão atual do usuário
+    sk = (session_key if session_key is not None else _read_streamlit_session_key()).strip()
+    if sk:
+        return sk, "sessao"
+
+    # 2. Fallback: variável de ambiente / .env local
+    env_key = (os.getenv("GEMINI_API_KEY") or "").strip() or _read_dotenv_key()
+    if env_key:
+        return env_key, "ambiente"
+
+    # 2b. Fallback: st.secrets (ex.: Streamlit Community Cloud)
+    secret_key = _read_streamlit_secret_key()
+    if secret_key:
+        return secret_key, "secrets"
+
+    # 3. Modo offline
+    return "", "offline"
 
 
 def gerar_explicacao_offline(questao: dict, disciplina_nome: str) -> str:
@@ -47,7 +113,6 @@ def gerar_explicacao_offline(questao: dict, disciplina_nome: str) -> str:
     ranked_secoes = []
     for sec in secoes:
         sec_text = _norm(sec.get("titulo", "") + " " + sec.get("conteudo", ""))
-        # Calcular sobreposição de termos com >= 5 caracteres
         palavras_q = set(w for w in texto_busca.split() if len(w) >= 5)
         hits = sum(1 for w in palavras_q if w in sec_text)
         ranked_secoes.append((hits, sec))
@@ -100,16 +165,23 @@ def gerar_explicacao_offline(questao: dict, disciplina_nome: str) -> str:
             linhas.append(f"- {p}")
 
     linhas.append(
-        "\n---\n*Dica: Para obter uma resolução algébrica/numérica customizada especificamente para os números exatos desta questão, informe sua `GEMINI_API_KEY` opcional na barra lateral.*"
+        "\n---\n*Dica: Para obter uma resolução algébrica/numérica customizada para os dados exatos desta questão, cole sua chave gratuita do Google AI Studio no campo **Sua GEMINI_API_KEY (opcional)** na barra lateral.*"
     )
     return "\n".join(linhas)
 
 
-def gerar_explicacao_gemini(questao: dict, disciplina_nome: str, api_key: str) -> str:
+def gerar_explicacao_gemini(questao: dict, disciplina_nome: str, api_key: str = None) -> str:
     """
     Gera resolução detalhada passo a passo de Engenharia Mecânica via Gemini API (com suporte multimodal
-    para figuras recortadas do PDF).
+    para figuras recortadas do PDF). A chave é enviada via cabeçalho HTTP (nunca na URL nem salva em logs/DB).
     """
+    resolved_key, origem = resolve_gemini_api_key(api_key)
+    if not resolved_key:
+        raise RuntimeError(
+            "Nenhuma GEMINI_API_KEY configurada nesta sessão ou ambiente. "
+            "Informe sua chave na barra lateral ou utilize o modo técnico offline."
+        )
+
     gabarito = questao.get("gabarito") or "Não informado"
     formato = questao.get("formato", "")
     alternativas = questao.get("alternativas") or {}
@@ -144,14 +216,19 @@ def gerar_explicacao_gemini(questao: dict, disciplina_nome: str, api_key: str) -
                 b64 = base64.b64encode(f.read()).decode("ascii")
             parts.append({"inline_data": {"mime_type": "image/png", "data": b64}})
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key.strip()}"
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": resolved_key,
+    }
     payload = {
         "contents": [{"parts": parts}],
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
     }
-    r = requests.post(url, json=payload, timeout=45)
+    r = requests.post(url, headers=headers, json=payload, timeout=45)
     if r.status_code != 200:
-        raise RuntimeError(f"Erro Gemini API ({r.status_code}): {r.text[:250]}")
+        # Sanitizar mensagem para jamais expor a chave em caso de erro
+        safe_msg = r.text[:220].replace(resolved_key, "***")
+        raise RuntimeError(f"Erro Gemini API (HTTP {r.status_code} via {origem}): {safe_msg}")
     data = r.json()
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
-    return text
+    return data["candidates"][0]["content"]["parts"][0]["text"]

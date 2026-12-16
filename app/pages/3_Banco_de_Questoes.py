@@ -22,7 +22,11 @@ from app.db import (
     toggle_erro_resolvido,
 )
 from app.utils.ui_theme import inject_theme, render_sidebar
-from app.utils.explainer import gerar_explicacao_offline, gerar_explicacao_gemini
+from app.utils.explainer import (
+    gerar_explicacao_offline,
+    gerar_explicacao_gemini,
+    resolve_gemini_api_key,
+)
 
 st.set_page_config(
     page_title="Banco de Questões, Erros & Simulados • Petrobras Mecânica",
@@ -134,17 +138,20 @@ def render_explicacao_block(qrow, disc_nome: str, alternativas: dict, imagens: l
     else:
         st.markdown(gerar_explicacao_offline(q_dict, disc_nome))
 
-    api_key = st.session_state.get("gemini_api_key", "")
-    if api_key:
-        if st.button("✨ Gerar / Atualizar Resolução Completa via Gemini IA", key=f"btn_ai_{key_prefix}_{qid}"):
+    resolved_key, key_origin = resolve_gemini_api_key()
+    if resolved_key:
+        origem_label = "sua chave desta sessão" if key_origin == "sessao" else "chave do ambiente"
+        if st.button(f"✨ Gerar / Atualizar Resolução Completa via Gemini IA ({origem_label})", key=f"btn_ai_{key_prefix}_{qid}"):
             with st.spinner("Consultando Gemini para resolução algébrica detalhada..."):
                 try:
-                    ai_text = gerar_explicacao_gemini(q_dict, disc_nome, api_key)
+                    ai_text = gerar_explicacao_gemini(q_dict, disc_nome)
                     save_explicacao_questao(qid, ai_text)
                     st.toast("Resolução gerada e salva em cache no SQLite!", icon="✨")
                     st.rerun()
                 except Exception as e:
                     st.error(f"Falha ao chamar Gemini API: {e}")
+    else:
+        st.caption("💡 Quer resolução algébrica gerada por IA? Cole sua chave gratuita no campo **Sua GEMINI_API_KEY (opcional)** na barra lateral.")
 
 
 df_all = load_questions_df(user_id)

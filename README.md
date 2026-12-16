@@ -61,7 +61,13 @@ streamlit run app/Home.py
 
 Acesse no navegador: **http://localhost:8501**
 
-> **Opcional (IA sob demanda):** Para habilitar resoluções algébricas geradas pelo Gemini em questões específicas, informe sua `GEMINI_API_KEY` na barra lateral ou defina a variável de ambiente `GEMINI_API_KEY`. Sem a chave, a plataforma funciona normalmente no modo técnico offline.
+> **Opcional — Explicação por IA com sua própria `GEMINI_API_KEY` (isolada por sessão):**
+> Sem nenhuma chave configurada, a plataforma já oferece explicação técnica guiada 100% offline. Se você (ou cada amigo) quiser gerar resoluções algébricas sob demanda usando sua própria cota gratuita do Gemini:
+> 1. Acesse o **Google AI Studio** ([aistudio.google.com](https://aistudio.google.com)) com sua conta Google e clique em **Get API key** / **Criar chave de API**.
+> 2. Copie a chave gerada e cole no campo **"Sua GEMINI_API_KEY (opcional)"** na barra lateral da plataforma.
+> 3. Clique no botão de explicação por IA nas questões — a chave fica armazenada **apenas na memória da sua sessão atual do navegador** (nunca é gravada no SQLite, em logs ou no Git) e não consome a cota de outros usuários.
+>
+> **Ordem de prioridade aplicada automaticamente:** (1) chave informada na sessão atual → (2) variável de ambiente local `.env` / `GEMINI_API_KEY` ou `st.secrets` (apenas se o campo da sessão estiver vazio) → (3) modo técnico offline.
 
 ---
 

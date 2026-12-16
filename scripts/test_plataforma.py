@@ -21,7 +21,7 @@ from app.db import (
     checkpoint_db,
 )
 from app.utils.pdf_generator import gerar_apostila_pdf, load_teoria
-from app.utils.explainer import gerar_explicacao_offline
+from app.utils.explainer import gerar_explicacao_offline, resolve_gemini_api_key
 from streamlit.testing.v1 import AppTest
 
 
@@ -150,6 +150,39 @@ def test_offline_explainer():
     print(f"   [OK] {len(rows)} explicações técnicas validadas sem erro")
 
 
+def test_gemini_key_priority():
+    print("4b) Validando prioridade isolada da GEMINI_API_KEY e ausência de persistência no DB...")
+    prev_env = os.environ.get("GEMINI_API_KEY")
+    try:
+        # 1. Sessão sobrescreve ambiente
+        os.environ["GEMINI_API_KEY"] = "ENV_KEY_TEST_ONLY"
+        k, src = resolve_gemini_api_key(session_key="SESSION_KEY_TEST_ONLY")
+        assert k == "SESSION_KEY_TEST_ONLY" and src == "sessao", f"Prioridade falhou: {k}, {src}"
+
+        # 2. Sessão vazia cai para ambiente
+        k, src = resolve_gemini_api_key(session_key="")
+        assert k == "ENV_KEY_TEST_ONLY" and src == "ambiente", f"Fallback ambiente falhou: {k}, {src}"
+
+        # 3. Sem sessão e sem ambiente cai para offline
+        os.environ.pop("GEMINI_API_KEY", None)
+        k, src = resolve_gemini_api_key(session_key="")
+        assert k == "" and src == "offline", f"Fallback offline falhou: {k}, {src}"
+
+        # 4. Garantir que nenhuma chave de teste foi gravada no SQLite
+        with get_conn() as conn:
+            tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+            for t in tables:
+                rows = conn.execute(f"SELECT * FROM {t}").fetchall()
+                blob = str([tuple(r) for r in rows])
+                assert "SESSION_KEY_TEST_ONLY" not in blob and "ENV_KEY_TEST_ONLY" not in blob, f"Vazamento em {t}"
+        print("   [OK] Prioridade (sessão > ambiente > offline) e zero persistência no SQLite validadas!")
+    finally:
+        if prev_env is not None:
+            os.environ["GEMINI_API_KEY"] = prev_env
+        else:
+            os.environ.pop("GEMINI_API_KEY", None)
+
+
 def test_streamlit_pages():
     print("5) Validando renderização de TODAS as 5 páginas Streamlit via AppTest...")
     pages = [
@@ -171,6 +204,7 @@ if __name__ == "__main__":
     test_multiuser_and_caderno_erros()
     test_pdf_generation()
     test_offline_explainer()
+    test_gemini_key_priority()
     test_streamlit_pages()
     checkpoint_db()
     print("\n=== TODOS OS TESTES PASSARAM COM SUCESSO! ===")
