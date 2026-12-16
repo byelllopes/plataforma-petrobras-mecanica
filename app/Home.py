@@ -250,7 +250,7 @@ with col_right:
                 direction="clockwise",
             ),
         ),
-        height=400,
+        height=500,
         margin=dict(l=100, r=100, t=50, b=90),
         legend=dict(
             orientation="h",
@@ -264,19 +264,21 @@ with col_right:
     )
     st.plotly_chart(fig_radar, width="stretch")
 
-    st.dataframe(
-        df_bloco[["bloco", "subtopicos", "progresso_medio", "questoes_banco", "acerto_bloco"]].rename(
-            columns={
-                "bloco": "Bloco",
-                "subtopicos": "Subtópicos",
-                "progresso_medio": "Progresso (%)",
-                "questoes_banco": "Questões",
-                "acerto_bloco": "Acerto (%)",
-            }
-        ),
-        width="stretch",
-        hide_index=True,
-    )
+# ===================== RESUMO POR BLOCO (LARGURA TOTAL) =====================
+st.subheader("📋 Resumo por Bloco do Edital")
+st.dataframe(
+    df_bloco[["bloco", "subtopicos", "progresso_medio", "questoes_banco", "acerto_bloco"]].rename(
+        columns={
+            "bloco": "Bloco",
+            "subtopicos": "Subtópicos",
+            "progresso_medio": "Progresso (%)",
+            "questoes_banco": "Questões",
+            "acerto_bloco": "Acerto (%)",
+        }
+    ),
+    width="stretch",
+    hide_index=True,
+)
 
 # ===================== CENTRAL DE REVISÕES ESPAÇADAS (24H / 7D / 30D) =====================
 st.divider()

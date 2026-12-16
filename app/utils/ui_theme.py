@@ -155,6 +155,26 @@ CUSTOM_CSS = """
     section[data-testid="stSidebar"] div[data-baseweb="select"] * {
         color: #0F172A !important;
     }
+    section[data-testid="stSidebar"] div[data-baseweb="select"] svg,
+    section[data-testid="stSidebar"] div[data-baseweb="input"] svg {
+        fill: #0F172A !important;
+        color: #0F172A !important;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stAlert"] {
+        background-color: rgba(16, 185, 129, 0.16) !important;
+        border: 1px solid rgba(16, 185, 129, 0.35) !important;
+        color: #ECFDF5 !important;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stAlert"] * {
+        color: #ECFDF5 !important;
+    }
+    section[data-testid="stSidebar"] code {
+        background-color: #1E293B !important;
+        color: #38BDF8 !important;
+        border: 1px solid #334155 !important;
+        padding: 1px 6px !important;
+        border-radius: 5px !important;
+    }
     section[data-testid="stSidebar"] button {
         color: #0F172A !important;
         background-color: #E2E8F0 !important;
