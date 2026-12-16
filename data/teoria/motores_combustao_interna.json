@@ -1,0 +1,58 @@
+{
+  "disciplina_id": "motores_combustao_interna",
+  "titulo": "Motores de Combustão Interna (Ciclos Otto, Diesel e 2T/4T)",
+  "bloco": "Bloco III",
+  "visao_geral": "Tema recorrente nas provas da Petrobras e Transpetro (geradores de emergência, motobombas e propulsão). Cobra relações geométricas (cilindrada, volume morto, razão de compressão r_v), ciclos padrão a ar Otto (combustão a volume constante) e Diesel (combustão a pressão constante, razão de corte r_c), além de diferenças construtivas entre motores 2 tempos e 4 tempos.",
+  "secoes": [
+    {
+      "titulo": "10.1 Geometria do Cilindro e Ciclos Padrão a Ar Otto e Diesel",
+      "conteudo": "A cilindrada unitária V_d = V_PMI - V_PMS = (π D² / 4) · S. A cilindrada total multiplica V_d pelo número de cilindros N_cil. A razão de compressão é r_v = (V_d + V_morto) / V_morto. Para uma MESMA razão de compressão r_v, o rendimento térmico do ciclo Otto é MAIOR que o do ciclo Diesel (pois r_c > 1 penaliza o termo entre colchetes do Diesel); porém, na prática, motores Diesel operam com r_v bem maiores (14 a 22 vs 8 a 12 do Otto, limitado pela detonação/autoignição), atingindo maior eficiência real!",
+      "equacoes": [
+        {
+          "nome": "Razão de Compressão e Volume Morto (PMS)",
+          "latex": "r_v = \\frac{V_d + V_m}{V_m} = 1 + \\frac{V_d}{V_m} \\quad \\Longrightarrow \\quad V_m = \\frac{V_d}{r_v - 1}",
+          "descricao": "V_d = volume deslocado unitário; V_m = volume morto (câmara de combustão no PMS)."
+        },
+        {
+          "nome": "Rendimento Térmico — Ciclo Otto Padrão a Ar",
+          "latex": "\\eta_{\\mathrm{Otto}} = 1 - \\frac{1}{r_v^{k - 1}}",
+          "descricao": "Combustão isocórica (volume constante). Depende apenas de r_v e k."
+        },
+        {
+          "nome": "Rendimento Térmico — Ciclo Diesel Padrão a Ar",
+          "latex": "\\eta_{\\mathrm{Diesel}} = 1 - \\frac{1}{r_v^{k - 1}} \\left[ \\frac{r_c^k - 1}{k (r_c - 1)} \\right] \\quad ; \\quad r_c = \\frac{V_3}{V_2}",
+          "descricao": "r_c = razão de corte (cut-off ratio). Combustão isobárica (pressão constante)."
+        }
+      ]
+    },
+    {
+      "titulo": "10.2 Motores 2 Tempos vs 4 Tempos e Parâmetros de Desempenho",
+      "conteudo": "• Motor 4 tempos: 1 ciclo termodinâmico completo (admissão, compressão, expansão, exaustão) a cada 2 voltas do virabrequim (720°). Melhor lavagem, menor consumo e emissões. • Motor 2 tempos: 1 ciclo completo a cada 1 volta do virabrequim (360°). Maior relação potência/peso, usa janelas no cilindro (ou válvulas de escape + soprador em grandes motores Diesel marítimos). • Combustíveis: Octanagem mede resistência à AUTOIGNIÇÃO (detonação) na gasolina (Otto); Número de Cetano mede facilidade de AUTOIGNIÇÃO (menor atraso de ignição) no óleo Diesel!",
+      "equacoes": [
+        {
+          "nome": "Pressão Média Efetiva (PME) e Potência Efetiva",
+          "latex": "\\dot{W}_e = \\frac{\\mathrm{PME} \\cdot V_{d,\\mathrm{tot}} \\cdot N}{60 \\cdot n_R}",
+          "descricao": "n_R = 2 para motores 4 tempos; n_R = 1 para motores 2 tempos (N em rpm)."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CESGRANRIO (Transpetro 2026!): Em um motor de 6 cilindros com cilindrada TOTAL de 2,4 L e r_v = 8:1, divida primeiro por 6 (V_d,unit = 400 cm³) e depois aplique V_m = V_d / (r_v - 1) = 400 / 7 ≈ 57,1 cm³!",
+    "CEBRASPE: Para a MESMA razão de compressão, η_Otto > η_Diesel. Para a MESMA pressão máxima e mesmo calor fornecido, η_Diesel > η_Otto!",
+    "CEBRASPE: Octanagem alta (Otto) = difícil autoignição; Cetanagem alta (Diesel) = fácil autoignição (propriedades opostas!)."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Volume Morto de Motor 6 Cilindros (Transpetro 2026)",
+      "enunciado": "Um motor de 6 cilindros possui cilindrada total de 2,4 litros e razão de compressão de 8:1. Determine o volume morto (no ponto morto superior) de cada cilindro, em cm³.",
+      "passos": [
+        "1. Cilindrada unitária (por cilindro): V_d = 2.400 cm³ / 6 = 400 cm³.",
+        "2. Pela definição da razão de compressão: r_v = (V_d + V_m) / V_m = 8 → V_d / V_m = 7.",
+        "3. V_m = 400 / 7 ≈ 57,14 cm³ (≈ 57 cm³)."
+      ],
+      "equacao_chave": "V_m = \\frac{V_{d,\\mathrm{unit}}}{r_v - 1} = \\frac{400}{8 - 1} \\approx 57{,}1\\ \\mathrm{cm^3}",
+      "resposta_final": "Volume morto ≈ 57 cm³ por cilindro."
+    }
+  ]
+}

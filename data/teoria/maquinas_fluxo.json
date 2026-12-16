@@ -1,0 +1,76 @@
+{
+  "disciplina_id": "maquinas_fluxo",
+  "titulo": "Máquinas de Fluxo: Bombas, Compressores e Turbinas",
+  "bloco": "Bloco II",
+  "visao_geral": "Disciplina assinatura do Engenheiro de Equipamentos da Petrobras! Abrange bombas centrífugas (NPSH, cavitação, curvas H×Q, leis de afinidade, associação série/paralelo), compressores alternativos (rendimento volumétrico, espaço morto, inter-resfriamento) e dinâmicos (surge e stonewall), além de turbinas a vapor (ação/impulso vs reação) e turbinas a gás.",
+  "secoes": [
+    {
+      "titulo": "7.1 Bombas Centrífugas: Altura Manométrica, NPSH, Cavitação e Afinidade",
+      "conteudo": "A cavitação ocorre quando a pressão estática na sucção cai abaixo da pressão de vapor P_v do líquido, formando bolhas que implodem em regiões de alta pressão no impelidor (erosão, ruído, vibração e queda de H). Condição obrigatória anti-cavitação: NPSH_disponível > NPSH_requerido. Na associação de bombas idênticas: em SÉRIE somam-se as alturas (2H) para a mesma vazão Q; em PARALELO somam-se as vazões (2Q) para a mesma altura H.",
+      "equacoes": [
+        {
+          "nome": "Potência Hidráulica e Potência de Eixo (Bomba)",
+          "latex": "\\dot{W}_h = \\rho g Q H \\quad ; \\quad \\dot{W}_{\\mathrm{eixo}} = \\frac{\\rho g Q H}{\\eta_b}",
+          "descricao": "Para água (ρ=1000 kg/m³, g=9,81): H em metros, Q em m³/s → W em Watts."
+        },
+        {
+          "nome": "NPSH Disponível (Sucção Positiva)",
+          "latex": "\\mathrm{NPSH}_d = \\frac{P_{\\mathrm{atm}} - P_v}{\\rho g} \\pm z_s - h_{f,s}",
+          "descricao": "+z_s para sucção afogada (reservatório acima da bomba); -z_s para sucção negativa."
+        },
+        {
+          "nome": "Leis de Afinidade (Variação de Rotação N em mesma bomba)",
+          "latex": "\\frac{Q_2}{Q_1} = \\frac{N_2}{N_1} \\quad ; \\quad \\frac{H_2}{H_1} = \\left(\\frac{N_2}{N_1}\\right)^2 \\quad ; \\quad \\frac{\\dot{W}_2}{\\dot{W}_1} = \\left(\\frac{N_2}{N_1}\\right)^3",
+          "descricao": "Reduzir rotação em 20% reduz o consumo de potência para (0,8)³ = 51,2% (quase metade!)."
+        }
+      ]
+    },
+    {
+      "titulo": "7.2 Compressores Alternativos, Centrífugos e Axiais",
+      "conteudo": "Compressores alternativos (deslocamento positivo) operam em altas razões de pressão e menores vazões; seu rendimento volumétrico cai quando o espaço morto c ou a razão de pressão r_p aumenta. Para minimizar o trabalho em múltiplos estágios com inter-resfriamento até T1, a razão ótima por estágio é igual em todos os estágios: r_estágio = (P_final / P_inicial)^(1/N). Compressores centrífugos/axiais (dinâmicos) operam com grandes vazões e sofrem dois limites operacionais: SURGE (baixa vazão → reversão violenta de fluxo e vibração) e STONEWALL/CHOKE (alta vazão → bloqueio sônico).",
+      "equacoes": [
+        {
+          "nome": "Rendimento Volumétrico de Compressor Alternativo",
+          "latex": "\\eta_v = 1 + c - c \\left(\\frac{P_2}{P_1}\\right)^{1/n}",
+          "descricao": "c = V_morto / V_deslocado (fração de espaço morto); n = expoente politrópico de expansão."
+        },
+        {
+          "nome": "Pressão Intermediária Ótima (2 Estágios com Intercooler)",
+          "latex": "P_{\\mathrm{int}} = \\sqrt{P_1 \\cdot P_2}",
+          "descricao": "Minimiza o trabalho total de compressão igualando o trabalho de cada estágio."
+        }
+      ]
+    },
+    {
+      "titulo": "7.3 Turbinas a Vapor e a Gás",
+      "conteudo": "Nas turbinas de AÇÃO (impulso — ex: de Laval, Curtis, Rateau), toda a queda de pressão ocorre nos bocais fixos (estator), permanecendo constante ao atravessar as pás móveis. Nas turbinas de REAÇÃO (ex: Parsons, grau de reação R = 0,5), a pressão cai tanto no estator quanto no rotor. O rendimento isentrópico relaciona o trabalho real ao ideal (isentrópico).",
+      "equacoes": [
+        {
+          "nome": "Rendimento Isentrópico de Turbina e Compressor",
+          "latex": "\\eta_T = \\frac{h_1 - h_{2r}}{h_1 - h_{2s}} \\quad ; \\quad \\eta_C = \\frac{h_{2s} - h_1}{h_{2r} - h_1}",
+          "descricao": "Atenção à inversão! Na turbina real/ideal < 1; no compressor ideal/real < 1."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: NUNCA estrangule a válvula na SUCÇÃO de uma bomba centrífuga (aumenta hf_s e causa cavitação!). O controle de vazão por válvula deve ser feito sempre na DESCARGA!",
+    "CESGRANRIO: Aumentar a temperatura do líquido bombeado ELEVA sua pressão de vapor P_v, REDUZINDO o NPSH disponível e facilitando a cavitação.",
+    "CEBRASPE: Em compressores centrífugos, o fenômeno de SURGE ocorre em BAIXAS vazões (limite esquerdo da curva), enquanto STONEWALL (choke) ocorre em ALTAS vazões (limite direito).",
+    "CESGRANRIO: O controle de capacidade em bombas de deslocamento positivo (engrenagens, pistão) NÃO deve ser feito por estrangulamento na descarga (gera sobrepressão perigosa), mas por bypass ou variação de rotação."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Leis de Afinidade em Bomba Centrífuga",
+      "enunciado": "Uma bomba centrífuga operando a 1.200 rpm fornece Q1 = 100 m³/h, H1 = 40 m e consome 16 kW. Se a rotação for elevada para 1.800 rpm, determine Q2, H2 e a nova potência consumida W2.",
+      "passos": [
+        "1. Razão de rotações: N2 / N1 = 1800 / 1200 = 1,5.",
+        "2. Nova vazão: Q2 = Q1 × (1,5) = 100 × 1,5 = 150 m³/h.",
+        "3. Nova altura manométrica: H2 = H1 × (1,5)² = 40 × 2,25 = 90 m.",
+        "4. Nova potência: W2 = W1 × (1,5)³ = 16 × 3,375 = 54 kW."
+      ],
+      "equacao_chave": "Q_2 = 150\\ \\mathrm{m^3/h} \\quad ; \\quad H_2 = 90\\ \\mathrm{m} \\quad ; \\quad \\dot{W}_2 = 54\\ \\mathrm{kW}",
+      "resposta_final": "Q2 = 150 m³/h, H2 = 90 m e W2 = 54 kW."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "disciplina_id": "eletrotecnica",
+  "titulo": "Eletrotécnica Aplicada: Motores Elétricos e Geradores",
+  "bloco": "Bloco III",
+  "visao_geral": "Foco nos acionadores elétricos de bombas, compressores e ventiladores industriais: motores de indução trifásicos (MIT), velocidade síncrona, escorregamento s, potência trifásica, fator de potência e inversores de frequência.",
+  "secoes": [
+    {
+      "titulo": "17.1 Motor de Indução Trifásico (MIT), Escorregamento e Potência",
+      "conteudo": "O motor de indução trifásico (gaiola de esquilo) é o mais usado na indústria pela robustez e baixo custo. Seu estator cria um campo magnético girante na velocidade síncrona n_s (rpm); o rotor gira SEMPRE ligeiramente abaixo de n_s para que haja variação de fluxo (Lei de Faraday) e corrente induzida → diferença chamada escorregamento s. O inversor de frequência controla a rotação variando a frequência f (mantendo V/f constante para preservar o torque).",
+      "equacoes": [
+        {
+          "nome": "Velocidade Síncrona e Escorregamento (MIT)",
+          "latex": "n_s = \\frac{120 f}{p} \\quad ; \\quad s = \\frac{n_s - n}{n_s}",
+          "descricao": "f = frequência da rede (60 Hz no Brasil); p = nº de polos (2, 4, 6, 8...)."
+        },
+        {
+          "nome": "Potência Ativa Trifásica e Potência no Eixo",
+          "latex": "P_{\\mathrm{el}} = \\sqrt{3} \\, V_L I_L \\cos\\varphi \\quad ; \\quad P_{\\mathrm{eixo}} = \\eta \\, P_{\\mathrm{el}}",
+          "descricao": "cos φ = fator de potência (corrigido com bancos de capacitores para evitar multas e perdas)."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: Um motor de indução (assíncrono) NUNCA gira exatamente na velocidade síncrona n_s sob carga — se n = n_s, a velocidade relativa entre rotor e campo é zero, não há corrente induzida e o torque cai a zero!",
+    "CESGRANRIO: No Brasil (60 Hz), um motor de 4 polos tem velocidade síncrona n_s = 120×60/4 = 1.800 rpm (e rotação nominal típica de ~1.740–1.760 rpm)."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Escorregamento de Motor de Indução Trifásico",
+      "enunciado": "Um motor de indução trifásico de 4 polos opera em rede de 60 Hz com rotação nominal de 1.746 rpm. Calcule o escorregamento percentual.",
+      "passos": [
+        "1. Velocidade síncrona: n_s = 120 × 60 / 4 = 1.800 rpm.",
+        "2. Escorregamento: s = (1800 - 1746) / 1800 = 54 / 1800 = 0,03 (3%)."
+      ],
+      "equacao_chave": "s = \\frac{1800 - 1746}{1800} = 0{,}03 = 3\\%",
+      "resposta_final": "Escorregamento s = 3%."
+    }
+  ]
+}

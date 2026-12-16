@@ -1,0 +1,58 @@
+{
+  "disciplina_id": "transmissao_calor",
+  "titulo": "Transmissão do Calor e Trocadores de Calor",
+  "bloco": "Bloco III",
+  "visao_geral": "Essencial em refinarias e plantas de processo da Petrobras (fornos, caldeiras, trocadores casco e tubo, isolamento térmico de tubulações). Cobre Condução (Fourier, resistências térmicas, raio crítico de isolamento, aletas), Convecção (Newton, Nusselt, Prandtl, Grashof), Radiação (Stefan-Boltzmann, emissividade) e Trocadores de Calor (LMTD/DTLM e método ε-NUT).",
+  "secoes": [
+    {
+      "titulo": "9.1 Condução, Convecção e Radiação — Leis Fundamentais",
+      "conteudo": "• Condução (Lei de Fourier): transferência de calor através de meio estacionário por gradiente de temperatura. • Convecção (Lei de Resfriamento de Newton): acoplamento de condução + movimento macroscópico do fluido. • Radiação (Stefan-Boltzmann): única forma que ocorre no vácuo; cresce com a 4ª potência da temperatura absoluta (K)!",
+      "equacoes": [
+        {
+          "nome": "Leis de Fourier, Newton e Stefan-Boltzmann",
+          "latex": "q''_{\\mathrm{cond}} = -k \\frac{dT}{dx} \\quad ; \\quad q''_{\\mathrm{conv}} = h (T_s - T_\\infty) \\quad ; \\quad q''_{\\mathrm{rad}} = \\varepsilon \\sigma T_s^4",
+          "descricao": "σ = 5,67 × 10⁻⁸ W/(m²·K⁴). Emissividade ε ∈ [0, 1] (corpo negro: ε = 1)."
+        },
+        {
+          "nome": "Resistência Térmica (Parede Plana e Cilindro) e Raio Crítico",
+          "latex": "R_{\\mathrm{plana}} = \\frac{L}{k A} \\quad ; \\quad R_{\\mathrm{cil}} = \\frac{\\ln(r_2 / r_1)}{2\\pi k L} \\quad ; \\quad r_{\\mathrm{cr}} = \\frac{k_{\\mathrm{isol}}}{h}",
+          "descricao": "Se r_externo < r_cr, adicionar isolamento AUMENTA a perda de calor em tubos finos!"
+        }
+      ]
+    },
+    {
+      "titulo": "9.2 Adimensionais e Trocadores de Calor (DTLM / LMTD e ε-NUT)",
+      "conteudo": "O número de Biot Bi = h·L_c / k determina se a resistência interna à condução é desprezível (método da capacitância global válido para Bi < 0,1). O número de Nusselt Nu = h·L / k_fluido adimensionaliza h. Nos trocadores de calor, o arranjo CONTRACORRENTE é sempre mais eficiente que o paralelo (maior DTLM e permite que a temperatura de saída do fluido frio supere a de saída do fluido quente).",
+      "equacoes": [
+        {
+          "nome": "Equação de Projeto de Trocadores de Calor e DTLM",
+          "latex": "\\dot{Q} = U A F \\, \\Delta T_{\\mathrm{ml}} \\quad ; \\quad \\Delta T_{\\mathrm{ml}} = \\frac{\\Delta T_1 - \\Delta T_2}{\\ln(\\Delta T_1 / \\Delta T_2)}",
+          "descricao": "Para trocador duplo-tubo contracorrente puro, fator de correção F = 1. Incrustação (fouling) aumenta 1/U."
+        },
+        {
+          "nome": "Efetividade e Número de Unidades de Transferência (ε-NUT)",
+          "latex": "\\varepsilon = \\frac{\\dot{Q}}{\\dot{Q}_{\\max}} = \\frac{\\dot{Q}}{C_{\\min} (T_{q,\\mathrm{ent}} - T_{f,\\mathrm{ent}})} \\quad ; \\quad \\mathrm{NUT} = \\frac{U A}{C_{\\min}}",
+          "descricao": "C = m_ponto · c_p (taxa de capacidade calorífica)."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: NUNCA confunda Número de Biot (usa k do SÓLIDO!) com Número de Nusselt (usa k do FLUIDO!).",
+    "CESGRANRIO: Se ΔT1 = ΔT2 em um trocador contracorrente balanceado (C_q = C_f), a expressão da DTLM gera 0/0 e seu limite é simplesmente ΔT_ml = ΔT1 = ΔT2!",
+    "CEBRASPE: Em radiação térmica, dobrar a temperatura absoluta (em Kelvin!) multiplica a energia emitida por 2⁴ = 16 vezes."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Trocador de Calor Contracorrente (DTLM)",
+      "enunciado": "Um óleo quente entra em um trocador duplo-tubo contracorrente a 150 °C e sai a 90 °C, aquecendo água de 30 °C até 70 °C. Sendo Q = 120 kW e U = 500 W/(m²·K), determine a área de troca térmica A (use ln 1,333 ≈ 0,288).",
+      "passos": [
+        "1. Extremidades no contracorrente: ΔT1 = T_q,ent - T_f,sai = 150 - 70 = 80 °C; ΔT2 = T_q,sai - T_f,ent = 90 - 30 = 60 °C.",
+        "2. DTLM = (80 - 60) / ln(80/60) = 20 / ln(1,333) = 20 / 0,288 ≈ 69,44 K.",
+        "3. Área A = Q / (U · DTLM) = 120.000 / (500 × 69,44) ≈ 3,46 m²."
+      ],
+      "equacao_chave": "A = \\frac{\\dot{Q}}{U \\, \\Delta T_{\\mathrm{ml}}} = \\frac{120000}{500 \\cdot 69{,}44} \\approx 3{,}46\\ \\mathrm{m^2}",
+      "resposta_final": "Área de troca térmica A ≈ 3,46 m²."
+    }
+  ]
+}

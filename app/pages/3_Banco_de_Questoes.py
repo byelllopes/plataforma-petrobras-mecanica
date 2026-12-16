@@ -1,0 +1,792 @@
+import os
+import sys
+import json
+import time
+from datetime import datetime
+import pandas as pd
+import plotly.express as px
+import streamlit as st
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+from app.db import (
+    MOTIVOS_ERRO,
+    get_conn,
+    load_edital,
+    get_all_disciplinas,
+    save_resposta,
+    save_explicacao_questao,
+    update_caderno_erro,
+    toggle_erro_resolvido,
+)
+from app.utils.ui_theme import inject_theme, render_sidebar
+from app.utils.explainer import gerar_explicacao_offline, gerar_explicacao_gemini
+
+st.set_page_config(
+    page_title="Banco de Questões, Erros & Simulados • Petrobras Mecânica",
+    page_icon="🎯",
+    layout="wide",
+)
+
+inject_theme()
+active_user = render_sidebar()
+user_id = active_user["id"]
+
+edital = load_edital()
+disciplinas = get_all_disciplinas(edital)
+disc_name_map = {d["id"]: d["nome"] for d in disciplinas}
+
+st.markdown(
+    f"""
+    <div class="hero-banner">
+        <div class="hero-badge">BANCO OFICIAL PYMUPDF • CEBRASPE & CESGRANRIO • PERFIL: {active_user['nome'].upper()}</div>
+        <h1>🎯 Banco de Questões, Caderno de Erros & Simulados</h1>
+        <p>Filtre por disciplina, banca, órgão e ano. Toda questão errada entra automaticamente no seu <b>Caderno de Erros</b> individual para você diagnosticar o motivo e refazer até acertar.</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+def load_questions_df(uid: int) -> pd.DataFrame:
+    with get_conn() as conn:
+        df = pd.read_sql_query(
+            """
+            SELECT q.id, q.prova_id, q.numero, q.disciplina_id, q.bloco,
+                   q.texto_base, q.enunciado, q.alternativas_json,
+                   q.gabarito, q.anulada, q.imagens_json, q.pagina_pdf,
+                   q.explicacao_tecnica,
+                   p.orgao, p.ano, p.banca, p.cargo, p.formato
+            FROM questoes q
+            JOIN provas p ON p.id = q.prova_id
+            ORDER BY p.ano DESC, p.banca, q.numero ASC
+            """,
+            conn,
+        )
+        last_resp = pd.read_sql_query(
+            """
+            SELECT r1.questao_id, r1.resposta_usuario, r1.acertou, r1.respondido_em
+            FROM respostas_usuario r1
+            INNER JOIN (
+                SELECT questao_id, MAX(id) AS max_id
+                FROM respostas_usuario
+                WHERE user_id = ?
+                GROUP BY questao_id
+            ) r2 ON r1.id = r2.max_id
+            """,
+            conn,
+            params=(uid,),
+        )
+    if not last_resp.empty:
+        df = df.merge(last_resp, left_on="id", right_on="questao_id", how="left")
+    else:
+        df["resposta_usuario"] = None
+        df["acertou"] = None
+        df["respondido_em"] = None
+    return df
+
+
+def load_caderno_erros_df(uid: int) -> pd.DataFrame:
+    with get_conn() as conn:
+        df = pd.read_sql_query(
+            """
+            SELECT ce.questao_id AS id, ce.motivo_erro, ce.observacao, ce.vezes_errou,
+                   ce.resolvido, ce.ultimo_erro_em, ce.resolvido_em,
+                   q.prova_id, q.numero, q.disciplina_id, q.bloco,
+                   q.texto_base, q.enunciado, q.alternativas_json,
+                   q.gabarito, q.anulada, q.imagens_json, q.pagina_pdf,
+                   q.explicacao_tecnica,
+                   p.orgao, p.ano, p.banca, p.cargo, p.formato
+            FROM caderno_erros ce
+            JOIN questoes q ON q.id = ce.questao_id
+            JOIN provas p ON p.id = q.prova_id
+            WHERE ce.user_id = ?
+            ORDER BY ce.resolvido ASC, ce.ultimo_erro_em DESC
+            """,
+            conn,
+            params=(uid,),
+        )
+    return df
+
+
+def render_explicacao_block(qrow, disc_nome: str, alternativas: dict, imagens: list, key_prefix: str):
+    qid = int(qrow["id"])
+    q_dict = {
+        "id": qid,
+        "numero": int(qrow["numero"]),
+        "disciplina_id": qrow["disciplina_id"],
+        "orgao": qrow["orgao"],
+        "ano": int(qrow["ano"]),
+        "banca": qrow["banca"],
+        "formato": qrow["formato"],
+        "texto_base": qrow["texto_base"],
+        "enunciado": qrow["enunciado"],
+        "alternativas": alternativas,
+        "gabarito": qrow["gabarito"],
+        "anulada": int(qrow["anulada"] or 0),
+        "imagens": imagens,
+    }
+    if qrow["explicacao_tecnica"] and str(qrow["explicacao_tecnica"]).strip():
+        st.success("🤖 **Resolução Detalhada Salva (Gemini IA)**")
+        st.markdown(qrow["explicacao_tecnica"])
+    else:
+        st.markdown(gerar_explicacao_offline(q_dict, disc_nome))
+
+    api_key = st.session_state.get("gemini_api_key", "")
+    if api_key:
+        if st.button("✨ Gerar / Atualizar Resolução Completa via Gemini IA", key=f"btn_ai_{key_prefix}_{qid}"):
+            with st.spinner("Consultando Gemini para resolução algébrica detalhada..."):
+                try:
+                    ai_text = gerar_explicacao_gemini(q_dict, disc_nome, api_key)
+                    save_explicacao_questao(qid, ai_text)
+                    st.toast("Resolução gerada e salva em cache no SQLite!", icon="✨")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Falha ao chamar Gemini API: {e}")
+
+
+df_all = load_questions_df(user_id)
+df_erros_all = load_caderno_erros_df(user_id)
+n_erros_pend = int((df_erros_all["resolvido"] == 0).sum()) if not df_erros_all.empty else 0
+
+tab_treino, tab_erros, tab_simulado, tab_hist = st.tabs(
+    [
+        "📝 Modo Treino (Correção Imediata)",
+        f"📕 Caderno de Erros ({n_erros_pend})",
+        "⏱️ Simulado Oficial Cronometrado",
+        "📈 Histórico de Simulados",
+    ]
+)
+
+# =====================================================================
+# ABA 1: MODO TREINO (FILTROS + CORREÇÃO IMEDIATA + EXPLICAÇÃO PASSO A PASSO)
+# =====================================================================
+with tab_treino:
+    pref_disc = st.session_state.pop("filtro_disciplina_questoes", None)
+    if pref_disc:
+        st.session_state["q_filter_disc"] = pref_disc
+
+    fc1, fc2, fc3, fc4, fc5 = st.columns([2.1, 1.1, 1.1, 0.9, 1.2])
+    disc_opts = ["TODAS"] + [d["id"] for d in disciplinas]
+    sel_disc = fc1.selectbox(
+        "Disciplina",
+        options=disc_opts,
+        key="q_filter_disc",
+        format_func=lambda x: "Todas as Disciplinas" if x == "TODAS" else f"{disc_name_map.get(x, x)}",
+    )
+    bancas_opts = ["Todas"] + sorted(df_all["banca"].dropna().unique().tolist())
+    sel_banca = fc2.selectbox("Banca", bancas_opts)
+
+    orgaos_opts = ["Todos"] + sorted(df_all["orgao"].dropna().unique().tolist())
+    sel_orgao = fc3.selectbox("Órgão", orgaos_opts)
+
+    anos_opts = ["Todos"] + sorted(df_all["ano"].dropna().unique().tolist(), reverse=True)
+    sel_ano = fc4.selectbox("Ano", anos_opts)
+
+    sel_status = fc5.selectbox("Status", ["Todas", "Não respondidas", "Somente erradas", "Somente acertadas"])
+
+    busca_q = st.text_input("🔎 Buscar palavra-chave no enunciado", placeholder="Ex: Carnot, NPSH, Mohr, martensita, NR-13...")
+
+    df_f = df_all.copy()
+    if sel_disc != "TODAS":
+        df_f = df_f[df_f["disciplina_id"] == sel_disc]
+    if sel_banca != "Todas":
+        df_f = df_f[df_f["banca"] == sel_banca]
+    if sel_orgao != "Todos":
+        df_f = df_f[df_f["orgao"] == sel_orgao]
+    if sel_ano != "Todos":
+        df_f = df_f[df_f["ano"] == sel_ano]
+    if sel_status == "Não respondidas":
+        df_f = df_f[df_f["resposta_usuario"].isna()]
+    elif sel_status == "Somente erradas":
+        df_f = df_f[df_f["acertou"] == 0]
+    elif sel_status == "Somente acertadas":
+        df_f = df_f[df_f["acertou"] == 1]
+    if busca_q.strip():
+        kw = busca_q.strip().lower()
+        df_f = df_f[
+            df_f["enunciado"].fillna("").str.lower().str.contains(kw, regex=False)
+            | df_f["texto_base"].fillna("").str.lower().str.contains(kw, regex=False)
+        ]
+
+    total_f = len(df_f)
+    st.markdown(f"**{total_f} questões encontradas** com os filtros aplicados.")
+
+    if total_f == 0:
+        st.warning("Nenhuma questão corresponde a esses filtros. Amplie a seleção acima.")
+    else:
+        df_f = df_f.reset_index(drop=True)
+        nav1, nav2, nav3, nav4 = st.columns([1, 2.5, 1, 1.5])
+        if "q_idx" not in st.session_state:
+            st.session_state["q_idx"] = 0
+        if st.session_state["q_idx"] >= total_f:
+            st.session_state["q_idx"] = 0
+
+        if nav1.button("⬅️ Anterior", width="stretch"):
+            st.session_state["q_idx"] = max(0, st.session_state["q_idx"] - 1)
+            st.rerun()
+
+        picked_idx = nav2.number_input(
+            f"Ir para questão (1 a {total_f})",
+            min_value=1,
+            max_value=total_f,
+            value=st.session_state["q_idx"] + 1,
+            step=1,
+            label_visibility="collapsed",
+        )
+        if picked_idx - 1 != st.session_state["q_idx"]:
+            st.session_state["q_idx"] = picked_idx - 1
+            st.rerun()
+
+        if nav3.button("Próxima ➡️", width="stretch"):
+            st.session_state["q_idx"] = min(total_f - 1, st.session_state["q_idx"] + 1)
+            st.rerun()
+
+        nav4.markdown(
+            f"<div style='text-align:right; padding-top:6px; font-weight:600; color:#475569;'>"
+            f"Questão {st.session_state['q_idx'] + 1} de {total_f}</div>",
+            unsafe_allow_html=True,
+        )
+
+        qrow = df_f.iloc[st.session_state["q_idx"]]
+        qid = int(qrow["id"])
+        alternativas = json.loads(qrow["alternativas_json"] or "{}")
+        imagens = json.loads(qrow["imagens_json"] or "[]")
+        disc_nome = disc_name_map.get(qrow["disciplina_id"], qrow["disciplina_id"])
+        banca_cls = "tag-cebraspe" if qrow["banca"] == "Cebraspe" else "tag-cesgranrio"
+        anulada_pill = "<span class='tag-pill tag-anulada'>ANULADA</span>" if int(qrow["anulada"] or 0) else ""
+
+        with st.container(border=True):
+            st.markdown(
+                f"""
+                <div class="q-header">
+                    <span class="tag-pill {banca_cls}">{qrow['banca']}</span>
+                    <span class="tag-pill tag-orgao">{qrow['orgao']} • {qrow['ano']}</span>
+                    <span class="tag-pill tag-disc">{disc_nome}</span>
+                    <span style="color:#475569; font-weight:600;">Q{qrow['numero']} • {qrow['bloco'] or ''}</span>
+                    {anulada_pill}
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            if qrow["texto_base"] and str(qrow["texto_base"]).strip():
+                with st.expander("📄 Ver Texto-Base / Comando Associado", expanded=(len(str(qrow["texto_base"])) < 600)):
+                    st.markdown(qrow["texto_base"])
+
+            for rel_img in imagens:
+                abs_img = os.path.join(BASE_DIR, *rel_img.replace("\\", "/").split("/"))
+                if os.path.exists(abs_img):
+                    st.image(abs_img, caption=f"Figura extraída da prova original (pág. {qrow['pagina_pdf']})", width=520)
+
+            st.markdown(f"#### {qrow['enunciado']}")
+
+            if qrow["formato"] == "certo_errado":
+                opcoes = ["C", "E"]
+                fmt_fn = lambda x: "C — CERTO" if x == "C" else "E — ERRADO"
+            else:
+                opcoes = sorted(alternativas.keys()) if alternativas else ["A", "B", "C", "D", "E"]
+                fmt_fn = lambda x: f"({x}) {alternativas.get(x, '')}"
+
+            escolha = st.radio(
+                "Selecione sua resposta:",
+                options=opcoes,
+                format_func=fmt_fn,
+                index=None,
+                key=f"radio_q_{user_id}_{qid}",
+            )
+
+            act1, act2, act3 = st.columns([1.4, 1.7, 1.5])
+            if act1.button("✅ Responder e Corrigir", key=f"btn_resp_{user_id}_{qid}", type="primary", width="stretch"):
+                if escolha is None:
+                    st.warning("Selecione uma alternativa antes de corrigir.")
+                else:
+                    gab = qrow["gabarito"]
+                    anulada = int(qrow["anulada"] or 0)
+                    acertou = 1 if (not anulada and escolha == gab) else 0
+                    save_resposta(user_id=user_id, questao_id=qid, resposta_usuario=escolha, acertou=acertou, anulada=anulada)
+                    st.session_state[f"feedback_{user_id}_{qid}"] = {
+                        "escolha": escolha,
+                        "gabarito": gab,
+                        "acertou": acertou,
+                        "anulada": bool(anulada),
+                    }
+                    if not anulada and not acertou:
+                        st.toast("Questão adicionada automaticamente ao seu Caderno de Erros!", icon="📕")
+                    st.rerun()
+
+            if act2.button("💡 Explicação Passo a Passo", key=f"btn_exp_{user_id}_{qid}", width="stretch"):
+                st.session_state[f"show_exp_{user_id}_{qid}"] = True
+
+            if act3.button("📖 Revisar Teoria da Matéria", key=f"btn_teo_{user_id}_{qid}", width="stretch"):
+                st.session_state["sala_disciplina_id"] = qrow["disciplina_id"]
+                st.switch_page("pages/2_Sala_de_Aula.py")
+
+            fb = st.session_state.get(f"feedback_{user_id}_{qid}")
+            if fb is None and pd.notna(qrow["resposta_usuario"]):
+                fb = {
+                    "escolha": qrow["resposta_usuario"],
+                    "gabarito": qrow["gabarito"],
+                    "acertou": int(qrow["acertou"] or 0),
+                    "anulada": bool(qrow["anulada"]),
+                }
+
+            if fb:
+                if fb["anulada"] or fb["gabarito"] == "X":
+                    st.warning(f"⚠️ Questão **ANULADA** no gabarito oficial definitivo (sua marcação: `{fb['escolha']}`).")
+                elif fb["acertou"]:
+                    st.success(f"🎉 **Correto!** Você marcou **`{fb['escolha']}`** — Gabarito Oficial: **`{fb['gabarito']}`**.")
+                else:
+                    st.error(
+                        f"❌ **Incorreto.** Você marcou **`{fb['escolha']}`**, mas o Gabarito Oficial é **`{fb['gabarito']}`**. "
+                        "Esta questão foi registrada no seu **Caderno de Erros**."
+                    )
+
+            if st.session_state.get(f"show_exp_{user_id}_{qid}"):
+                st.divider()
+                render_explicacao_block(qrow, disc_nome, alternativas, imagens, f"treino_{user_id}")
+
+# =====================================================================
+# ABA 2: CADERNO DE ERROS AUTOMÁTICO (INDIVIDUAL POR USUÁRIO)
+# =====================================================================
+with tab_erros:
+    st.subheader(f"📕 Caderno de Erros Automático — {active_user['nome']}")
+    st.caption(
+        "Todas as questões respondidas incorretamente no Modo Treino ou nos Simulados aparecem aqui automaticamente. "
+        "Classifique o motivo do erro, registre sua lição aprendida e refaça cada questão até acertar!"
+    )
+
+    if df_erros_all.empty:
+        st.success(
+            "🎉 Seu Caderno de Erros está vazio no momento! "
+            "À medida que você responder questões e simulados, qualquer erro será catalogado automaticamente aqui para revisão cirúrgica."
+        )
+    else:
+        n_total_err = len(df_erros_all)
+        n_sup = int((df_erros_all["resolvido"] == 1).sum())
+        motivos_ativos = df_erros_all[df_erros_all["motivo_erro"] != "Não classificado"]["motivo_erro"]
+        top_motivo = motivos_ativos.value_counts().index[0] if not motivos_ativos.empty else "Classifique seus erros"
+
+        ek1, ek2, ek3, ek4 = st.columns(4)
+        ek1.metric("Erros Pendentes", n_erros_pend, delta_color="inverse")
+        ek2.metric("Erros Superados ✅", n_sup)
+        ek3.metric("Total Catalogado", n_total_err)
+        ek4.metric("Motivo Mais Frequente", top_motivo)
+
+        # Gráfico diagnóstico dos motivos de erro
+        with st.expander("📊 Diagnóstico de Causas de Erro", expanded=(n_total_err >= 2)):
+            g1, g2 = st.columns(2)
+            df_m = df_erros_all["motivo_erro"].value_counts().reset_index()
+            df_m.columns = ["Motivo", "Quantidade"]
+            fig_m = px.bar(
+                df_m, x="Quantidade", y="Motivo", orientation="h",
+                color="Motivo", text="Quantidade",
+                title="Distribuição por Motivo do Erro",
+            )
+            fig_m.update_layout(height=260, showlegend=False, margin=dict(l=10, r=20, t=35, b=10))
+            g1.plotly_chart(fig_m, width="stretch")
+
+            df_d = df_erros_all["disciplina_id"].map(lambda x: disc_name_map.get(x, x).split("(")[0].strip()).value_counts().reset_index()
+            df_d.columns = ["Disciplina", "Erros"]
+            fig_d = px.bar(
+                df_d.head(8), x="Erros", y="Disciplina", orientation="h",
+                text="Erros", color_discrete_sequence=["#DC2626"],
+                title="Disciplinas com Mais Erros Registrados",
+            )
+            fig_d.update_layout(height=260, margin=dict(l=10, r=20, t=35, b=10))
+            g2.plotly_chart(fig_d, width="stretch")
+
+        # Filtros do Caderno de Erros
+        ef1, ef2, ef3 = st.columns([1.2, 1.8, 1.4])
+        err_status_sel = ef1.selectbox("Situação", ["Somente Pendentes", "Somente Superados", "Todos"], key="err_status_sel")
+        err_disc_opts = ["TODAS"] + sorted(df_erros_all["disciplina_id"].unique().tolist())
+        err_disc_sel = ef2.selectbox(
+            "Disciplina",
+            options=err_disc_opts,
+            format_func=lambda x: "Todas" if x == "TODAS" else disc_name_map.get(x, x),
+            key="err_disc_sel",
+        )
+        err_motivo_sel = ef3.selectbox("Motivo do Erro", ["Todos"] + MOTIVOS_ERRO, key="err_motivo_sel")
+
+        df_ef = df_erros_all.copy()
+        if err_status_sel == "Somente Pendentes":
+            df_ef = df_ef[df_ef["resolvido"] == 0]
+        elif err_status_sel == "Somente Superados":
+            df_ef = df_ef[df_ef["resolvido"] == 1]
+        if err_disc_sel != "TODAS":
+            df_ef = df_ef[df_ef["disciplina_id"] == err_disc_sel]
+        if err_motivo_sel != "Todos":
+            df_ef = df_ef[df_ef["motivo_erro"] == err_motivo_sel]
+
+        if df_ef.empty:
+            st.info("Nenhuma questão encontrada no Caderno de Erros com estes filtros.")
+        else:
+            df_ef = df_ef.reset_index(drop=True)
+            st.markdown(f"**{len(df_ef)} questões** nesta fila de revisão de erros:")
+
+            for idx_e, erow in df_ef.iterrows():
+                qid = int(erow["id"])
+                alts = json.loads(erow["alternativas_json"] or "{}")
+                imgs = json.loads(erow["imagens_json"] or "[]")
+                d_nome = disc_name_map.get(erow["disciplina_id"], erow["disciplina_id"])
+                is_res = bool(erow["resolvido"])
+                pill_status = (
+                    "<span class='tag-pill tag-superado'>✅ SUPERADA</span>"
+                    if is_res
+                    else f"<span class='tag-pill tag-erro'>📕 PENDENTE ({int(erow['vezes_errou'])}x)</span>"
+                )
+                banca_cls = "tag-cebraspe" if erow["banca"] == "Cebraspe" else "tag-cesgranrio"
+
+                with st.expander(
+                    f"{'✅' if is_res else '📕'} Q{erow['numero']} ({erow['orgao']} {erow['ano']} • {erow['banca']}) — {d_nome} | Motivo: {erow['motivo_erro']}",
+                    expanded=(idx_e == 0 and not is_res),
+                ):
+                    st.markdown(
+                        f"""
+                        <div class="q-header">
+                            {pill_status}
+                            <span class="tag-pill {banca_cls}">{erow['banca']}</span>
+                            <span class="tag-pill tag-orgao">{erow['orgao']} • {erow['ano']}</span>
+                            <span class="tag-pill tag-disc">{d_nome}</span>
+                            <span style="color:#475569;">Último erro: {str(erow['ultimo_erro_em'])[:10]}</span>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+
+                    if erow["texto_base"] and str(erow["texto_base"]).strip():
+                        with st.expander("📄 Ver Texto-Base"):
+                            st.markdown(erow["texto_base"])
+
+                    for rel_img in imgs:
+                        abs_img = os.path.join(BASE_DIR, *rel_img.replace("\\", "/").split("/"))
+                        if os.path.exists(abs_img):
+                            st.image(abs_img, width=480)
+
+                    st.markdown(f"**{erow['enunciado']}**")
+
+                    # Diagnóstico do erro + Refazer lado a lado
+                    col_refaz, col_diag = st.columns([1.35, 1.0])
+
+                    with col_refaz:
+                        st.markdown("##### 🔁 Refazer Questão (acerte para superar!)")
+                        if erow["formato"] == "certo_errado":
+                            e_opts = ["C", "E"]
+                            e_fmt = lambda x: "C — CERTO" if x == "C" else "E — ERRADO"
+                        else:
+                            e_opts = sorted(alts.keys()) if alts else ["A", "B", "C", "D", "E"]
+                            e_fmt = lambda x: f"({x}) {alts.get(x, '')}"
+
+                        resp_refaz = st.radio(
+                            "Nova tentativa:",
+                            options=e_opts,
+                            format_func=e_fmt,
+                            index=None,
+                            key=f"refaz_rad_{user_id}_{qid}",
+                            label_visibility="collapsed",
+                        )
+                        rb1, rb2 = st.columns(2)
+                        if rb1.button("✅ Verificar Nova Tentativa", key=f"btn_refaz_{user_id}_{qid}", type="primary", width="stretch"):
+                            if resp_refaz is None:
+                                st.warning("Escolha uma alternativa.")
+                            else:
+                                acertou_now = 1 if resp_refaz == erow["gabarito"] else 0
+                                save_resposta(user_id=user_id, questao_id=qid, resposta_usuario=resp_refaz, acertou=acertou_now, anulada=0)
+                                if acertou_now:
+                                    st.toast("Parabéns! Erro superado e movido para 'Superados'!", icon="🎉")
+                                else:
+                                    st.toast(f"Ainda incorreta (Gabarito: {erow['gabarito']}). Revise a explicação!", icon="⚠️")
+                                st.rerun()
+
+                        if rb2.button("💡 Ver Explicação Passo a Passo", key=f"btn_eexp_{user_id}_{qid}", width="stretch"):
+                            st.session_state[f"show_eexp_{user_id}_{qid}"] = True
+
+                    with col_diag:
+                        st.markdown("##### 🏷️ Classificação do Erro")
+                        cur_mot = erow["motivo_erro"] if erow["motivo_erro"] in MOTIVOS_ERRO else "Não classificado"
+                        new_mot = st.selectbox(
+                            "Motivo principal:",
+                            options=MOTIVOS_ERRO,
+                            index=MOTIVOS_ERRO.index(cur_mot),
+                            key=f"mot_sel_{user_id}_{qid}",
+                        )
+                        new_obs = st.text_area(
+                            "Lição aprendida / alerta pessoal:",
+                            value=erow["observacao"] or "",
+                            height=95,
+                            placeholder="Ex: Esqueci de converter °C para K no cálculo de Carnot...",
+                            key=f"obs_err_{user_id}_{qid}",
+                        )
+                        db1, db2 = st.columns(2)
+                        if db1.button("💾 Salvar Diagnóstico", key=f"save_err_{user_id}_{qid}", width="stretch"):
+                            update_caderno_erro(user_id, qid, new_mot, new_obs)
+                            st.toast("Diagnóstico salvo!", icon="✅")
+                            st.rerun()
+                        if is_res:
+                            if db2.button("🔄 Reabrir Erro", key=f"reopen_{user_id}_{qid}", width="stretch"):
+                                toggle_erro_resolvido(user_id, qid, 0)
+                                st.rerun()
+                        else:
+                            if db2.button("✓ Marcar Superado", key=f"markok_{user_id}_{qid}", width="stretch"):
+                                toggle_erro_resolvido(user_id, qid, 1)
+                                st.rerun()
+
+                    if st.session_state.get(f"show_eexp_{user_id}_{qid}"):
+                        st.divider()
+                        render_explicacao_block(erow, d_nome, alts, imgs, f"erro_{user_id}")
+
+# =====================================================================
+# ABA 3: MODO SIMULADO OFICIAL CRONOMETRADO (POR USUÁRIO)
+# =====================================================================
+with tab_simulado:
+    sim_active_key = f"sim_active_{user_id}"
+    if sim_active_key not in st.session_state:
+        st.session_state[sim_active_key] = False
+
+    if not st.session_state[sim_active_key]:
+        st.subheader(f"⚙️ Configurar Novo Simulado ({active_user['nome']})")
+        sc1, sc2, sc3 = st.columns([1.5, 1.1, 1.1])
+        sim_banca = sc1.selectbox(
+            "Estilo de Banca / Fonte",
+            [
+                "Cebraspe (Certo/Errado - 1 errada anula 1 certa)",
+                "Cesgranrio (Múltipla Escolha A–E)",
+                "Misto (Todas as Bancas)",
+                f"Somente Erros Pendentes do Meu Caderno ({n_erros_pend})",
+            ],
+        )
+        sim_qtd = sc2.selectbox("Quantidade de Questões", [10, 20, 30, 50, 70], index=1)
+        sim_nome = sc3.text_input("Nome do Simulado", value=f"Simulado {active_user['nome']} {datetime.now().strftime('%d/%m %H:%M')}")
+
+        sim_discs = st.multiselect(
+            "Disciplinas (deixe vazio para incluir todas de Conhecimentos Específicos)",
+            options=[d["id"] for d in disciplinas],
+            format_func=lambda x: disc_name_map.get(x, x),
+        )
+
+        if st.button("🚀 Iniciar Simulado Cronometrado", type="primary"):
+            if "Caderno" in sim_banca:
+                pool = df_erros_all[df_erros_all["resolvido"] == 0].copy()
+                modo_banca = "Revisão de Erros"
+            else:
+                pool = df_all[df_all["anulada"] == 0].copy()
+                if "Cebraspe" in sim_banca:
+                    pool = pool[pool["banca"] == "Cebraspe"]
+                    modo_banca = "Cebraspe"
+                elif "Cesgranrio" in sim_banca:
+                    pool = pool[pool["banca"] == "Cesgranrio"]
+                    modo_banca = "Cesgranrio"
+                else:
+                    modo_banca = "Misto"
+
+            if sim_discs:
+                pool = pool[pool["disciplina_id"].isin(sim_discs)]
+            elif "Caderno" not in sim_banca:
+                pool = pool[~pool["disciplina_id"].isin(["portugues", "ingles"])]
+
+            if pool.empty:
+                st.error("Não há questões suficientes no banco para essa combinação de filtros.")
+            else:
+                sample = pool.sample(n=min(sim_qtd, len(pool)), random_state=int(time.time()) % 100000).reset_index(drop=True)
+                st.session_state[sim_active_key] = True
+                st.session_state[f"sim_questions_{user_id}"] = sample.to_dict("records")
+                st.session_state[f"sim_answers_{user_id}"] = {}
+                st.session_state[f"sim_start_ts_{user_id}"] = time.time()
+                st.session_state[f"sim_meta_{user_id}"] = {"nome": sim_nome, "modo_banca": modo_banca}
+                st.session_state[f"sim_result_{user_id}"] = None
+                st.rerun()
+
+    else:
+        sim_qs = st.session_state[f"sim_questions_{user_id}"]
+        sim_meta = st.session_state[f"sim_meta_{user_id}"]
+        elapsed = int(time.time() - st.session_state[f"sim_start_ts_{user_id}"])
+        mins, secs = divmod(elapsed, 60)
+
+        h1, h2, h3 = st.columns([3, 1.2, 1.2])
+        h1.markdown(f"### ⏱️ {sim_meta['nome']} (`{sim_meta['modo_banca']}`)")
+        h2.metric("Tempo Decorrido", f"{mins:02d}:{secs:02d}")
+        if h3.button("❌ Cancelar Simulado", width="stretch"):
+            st.session_state[sim_active_key] = False
+            st.session_state[f"sim_result_{user_id}"] = None
+            st.rerun()
+
+        if st.session_state.get(f"sim_result_{user_id}") is None:
+            st.info(
+                "No estilo **Cebraspe**, você pode selecionar **'Deixar em branco'** para não sofrer penalidade de -1 ponto por erro. "
+                "Qualquer questão errada entrará automaticamente no seu **Caderno de Erros**."
+            )
+            for idx, q in enumerate(sim_qs, 1):
+                alts = json.loads(q["alternativas_json"] or "{}")
+                imgs = json.loads(q["imagens_json"] or "[]")
+                d_nome = disc_name_map.get(q["disciplina_id"], q["disciplina_id"])
+
+                with st.container(border=True):
+                    st.markdown(f"**Questão {idx}/{len(sim_qs)}** • `{q['banca']} | {q['orgao']} {q['ano']}` • *{d_nome}*")
+                    if q.get("texto_base"):
+                        with st.expander("Texto-Base"):
+                            st.markdown(q["texto_base"])
+                    for rel_img in imgs:
+                        abs_img = os.path.join(BASE_DIR, *rel_img.replace("\\", "/").split("/"))
+                        if os.path.exists(abs_img):
+                            st.image(abs_img, width=480)
+                    st.markdown(q["enunciado"])
+
+                    if q["formato"] == "certo_errado":
+                        opts = ["BRANCO", "C", "E"]
+                        fmt = lambda x: "⬜ Deixar em branco (0 pt)" if x == "BRANCO" else ("✅ CERTO (C)" if x == "C" else "❌ ERRADO (E)")
+                    else:
+                        opts = ["BRANCO"] + (sorted(alts.keys()) if alts else ["A", "B", "C", "D", "E"])
+                        fmt = lambda x: "⬜ Em branco" if x == "BRANCO" else f"({x}) {alts.get(x, '')}"
+
+                    val = st.radio(
+                        f"Resposta Q{idx}",
+                        options=opts,
+                        format_func=fmt,
+                        key=f"sim_r_{user_id}_{q['id']}_{idx}",
+                        label_visibility="collapsed",
+                    )
+                    st.session_state[f"sim_answers_{user_id}"][q["id"]] = None if val == "BRANCO" else val
+
+            if st.button("🏁 Finalizar e Corrigir Simulado", type="primary", width="stretch"):
+                acertos = 0
+                erros = 0
+                brancos = 0
+                detalhes = []
+                tempo_total = int(time.time() - st.session_state[f"sim_start_ts_{user_id}"])
+
+                for q in sim_qs:
+                    resp = st.session_state[f"sim_answers_{user_id}"].get(q["id"])
+                    gab = q["gabarito"]
+                    if resp is None:
+                        brancos += 1
+                        ok = None
+                    elif resp == gab:
+                        acertos += 1
+                        ok = 1
+                    else:
+                        erros += 1
+                        ok = 0
+                    detalhes.append({
+                        "id": q["id"],
+                        "numero_orig": q["numero"],
+                        "disciplina": disc_name_map.get(q["disciplina_id"], q["disciplina_id"]),
+                        "banca": q["banca"],
+                        "enunciado": q["enunciado"][:140] + "...",
+                        "sua_resp": resp or "Em branco",
+                        "gabarito": gab,
+                        "status": "Em branco" if ok is None else ("Acerto" if ok == 1 else "Erro"),
+                    })
+
+                if sim_meta["modo_banca"] == "Cebraspe":
+                    nota_liq = float(acertos - erros)
+                else:
+                    nota_liq = round(100.0 * acertos / max(1, len(sim_qs)), 1)
+
+                now = datetime.now().isoformat(timespec="seconds")
+                with get_conn() as conn:
+                    cur = conn.execute(
+                        """
+                        INSERT INTO simulados
+                        (user_id, nome, modo_banca, total_questoes, acertos, erros, em_branco, nota_liquida, tempo_total_seg, criado_em)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (user_id, sim_meta["nome"], sim_meta["modo_banca"], len(sim_qs), acertos, erros, brancos, nota_liq, tempo_total, now),
+                    )
+                    sim_id = cur.lastrowid
+
+                for q in sim_qs:
+                    resp = st.session_state[f"sim_answers_{user_id}"].get(q["id"])
+                    if resp is not None:
+                        save_resposta(
+                            user_id=user_id,
+                            questao_id=q["id"],
+                            resposta_usuario=resp,
+                            acertou=1 if resp == q["gabarito"] else 0,
+                            anulada=int(q.get("anulada") or 0),
+                            simulado_id=sim_id,
+                        )
+
+                st.session_state[f"sim_result_{user_id}"] = {
+                    "acertos": acertos,
+                    "erros": erros,
+                    "brancos": brancos,
+                    "nota_liq": nota_liq,
+                    "tempo_total": tempo_total,
+                    "detalhes": detalhes,
+                }
+                st.rerun()
+
+        else:
+            res = st.session_state[f"sim_result_{user_id}"]
+            st.success(f"🏁 **Simulado Finalizado!** ({res['erros']} erros enviados automaticamente ao seu Caderno de Erros)")
+            rm1, rm2, rm3, rm4 = st.columns(4)
+            rm1.metric("Acertos", res["acertos"])
+            rm2.metric("Erros", res["erros"])
+            rm3.metric("Em Branco", res["brancos"])
+            label_nota = "Nota Líquida (Cebraspe)" if sim_meta["modo_banca"] == "Cebraspe" else "Aproveitamento (%)"
+            rm4.metric(label_nota, res["nota_liq"])
+
+            df_det = pd.DataFrame(res["detalhes"])
+            df_disc_sim = (
+                df_det.groupby("disciplina", as_index=False)
+                .apply(lambda g: pd.Series({
+                    "Questões": len(g),
+                    "Acertos": (g["status"] == "Acerto").sum(),
+                    "Acerto (%)": round(100.0 * (g["status"] == "Acerto").sum() / len(g), 1),
+                }), include_groups=False)
+            )
+            fig_sim = px.bar(
+                df_disc_sim, x="Acerto (%)", y="disciplina", orientation="h",
+                color="Acerto (%)", color_continuous_scale=["#DC2626", "#F59E0B", "#008542"],
+                range_x=[0, 105], text="Acerto (%)",
+            )
+            fig_sim.update_layout(height=300, margin=dict(l=10, r=10, t=10, b=10))
+            st.plotly_chart(fig_sim, width="stretch")
+
+            st.subheader("📋 Gabarito Detalhado do Simulado")
+            st.dataframe(df_det, width="stretch", hide_index=True)
+
+            if st.button("🔄 Fazer Novo Simulado", type="primary"):
+                st.session_state[sim_active_key] = False
+                st.session_state[f"sim_result_{user_id}"] = None
+                st.rerun()
+
+# =====================================================================
+# ABA 4: HISTÓRICO DE SIMULADOS (POR USUÁRIO)
+# =====================================================================
+with tab_hist:
+    with get_conn() as conn:
+        df_sims = pd.read_sql_query(
+            """
+            SELECT id, nome, modo_banca, total_questoes, acertos, erros, em_branco,
+                   nota_liquida, tempo_total_seg, criado_em
+            FROM simulados
+            WHERE user_id = ?
+            ORDER BY id DESC
+            """,
+            conn,
+            params=(user_id,),
+        )
+    if df_sims.empty:
+        st.info(f"O perfil **{active_user['nome']}** ainda não concluiu nenhum simulado cronometrado.")
+    else:
+        df_sims["tempo_min"] = (df_sims["tempo_total_seg"] / 60.0).round(1)
+        st.dataframe(
+            df_sims[["nome", "modo_banca", "total_questoes", "acertos", "erros", "em_branco", "nota_liquida", "tempo_min", "criado_em"]].rename(
+                columns={
+                    "nome": "Simulado",
+                    "modo_banca": "Estilo",
+                    "total_questoes": "Questões",
+                    "acertos": "Acertos",
+                    "erros": "Erros",
+                    "em_branco": "Branco",
+                    "nota_liquida": "Nota / %",
+                    "tempo_min": "Tempo (min)",
+                    "criado_em": "Data",
+                }
+            ),
+            width="stretch",
+            hide_index=True,
+        )

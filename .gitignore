@@ -1,0 +1,38 @@
+# Ambientes virtuais Python
+.venv/
+venv/
+env/
+ENV/
+
+# Cache e artefatos Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Segredos, chaves de API e variáveis locais
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Arquivos de journal temporários do SQLite (o banco_estudos.db principal sobe limpo)
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
+
+# Apostilas PDF geradas localmente pelo usuário (mantemos apenas a pasta via .gitkeep)
+apostilas_geradas/*.pdf
+
+# Arquivos temporários de coleta/inspeção de editais
+data/editais/*_api.json
+data/editais/*_raw.txt
+data/editais/enfase14_literal.txt
+
+# Logs, editores e arquivos de sistema
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

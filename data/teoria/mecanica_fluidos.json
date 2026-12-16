@@ -1,0 +1,107 @@
+{
+  "disciplina_id": "mecanica_fluidos",
+  "titulo": "Mecânica dos Fluidos e Escoamentos Industriais",
+  "bloco": "Bloco I",
+  "visao_geral": "Segunda matéria mais cobrada do Bloco I na Petrobras e Transpetro (dutos, bombeamento e escoamento interno). Domine equação da continuidade, Bernoulli com perdas, número de Reynolds, diâmetro hidráulico, fórmula de Darcy-Weisbach, Teorema Pi de Buckingham e escoamento compressível em bocais.",
+  "secoes": [
+    {
+      "titulo": "2.1 Propriedades dos Fluidos e Hidrostática",
+      "conteudo": "Fluidos newtonianos obedecem à Lei da Viscosidade de Newton (tensão de cisalhamento proporcional à taxa de deformação angular). Nos líquidos, a viscosidade diminui com o aumento da temperatura; nos gases, a viscosidade AUMENTA com a temperatura. Na hidrostática, a pressão varia linearmente com a profundidade em fluidos incompressíveis (Lei de Stevin) e o empuxo iguala o peso do fluido deslocado.",
+      "equacoes": [
+        {
+          "nome": "Lei da Viscosidade de Newton e Viscosidade Cinemática",
+          "latex": "\\tau = \\mu \\frac{du}{dy} \\quad ; \\quad \\nu = \\frac{\\mu}{\\rho}",
+          "descricao": "μ em Pa·s (N·s/m²); ν em m²/s. 1 cP = 10⁻³ Pa·s."
+        },
+        {
+          "nome": "Pressão Hidrostática e Força em Superfície Plana Submersa",
+          "latex": "P = P_0 + \\rho g h \\quad ; \\quad F_R = \\rho g h_{CG} A",
+          "descricao": "O centro de pressão y_CP fica sempre abaixo do centroide y_CG: y_CP = y_CG + I_xx/(y_CG·A)."
+        }
+      ]
+    },
+    {
+      "titulo": "2.2 Equações Fundamentais: Continuidade, Bernoulli e Quantidade de Movimento",
+      "conteudo": "A equação de Bernoulli na forma clássica vale apenas para escoamento em regime permanente, incompressível, sem atrito (invíscido) e ao longo de uma linha de corrente. Em problemas reais de engenharia de tubulações, aplica-se a Equação da Energia com altura manométrica de bomba (H_B), turbina (H_T) e perda de carga total (h_L).",
+      "equacoes": [
+        {
+          "nome": "Equação da Continuidade (Incompressível)",
+          "latex": "Q = A_1 V_1 = A_2 V_2 = \\mathrm{cte}",
+          "descricao": "Para escoamento compressível: ρ1·A1·V1 = ρ2·A2·V2."
+        },
+        {
+          "nome": "Equação da Energia Estendida (Tubulações)",
+          "latex": "\\frac{P_1}{\\gamma} + \\frac{V_1^2}{2g} + z_1 + H_B = \\frac{P_2}{\\gamma} + \\frac{V_2^2}{2g} + z_2 + H_T + h_L",
+          "descricao": "γ = ρg é o peso específico (N/m³). Cada termo tem dimensão de comprimento (m.c.f.)."
+        },
+        {
+          "nome": "Equação da Quantidade de Movimento (Regime Permanente)",
+          "latex": "\\sum \\vec{F} = \\dot{m} (\\vec{V}_{\\mathrm{sai}} - \\vec{V}_{\\mathrm{entra}})",
+          "descricao": "Usada para calcular forças de ancoragem em curvas, reduções e bocais."
+        }
+      ]
+    },
+    {
+      "titulo": "2.3 Escoamento em Tubulações, Perda de Carga e Análise Dimensional",
+      "conteudo": "Em dutos circulares, escoamento é laminar para Re < 2300 e turbulento para Re > 4000. Para dutos não circulares, usa-se o diâmetro hidráulico Dh = 4A / P_molhado. No regime laminar plenamente desenvolvido (Hagen-Poiseuille), o fator de atrito de Darcy depende exclusivamente de Re (f = 64/Re), sendo INDEPENDENTE da rugosidade relativa ε/D! Na zona completamente turbulenta do Diagrama de Moody, f depende apenas de ε/D.",
+      "equacoes": [
+        {
+          "nome": "Número de Reynolds e Diâmetro Hidráulico",
+          "latex": "\\mathrm{Re} = \\frac{\\rho V D_h}{\\mu} = \\frac{V D_h}{\\nu} \\quad ; \\quad D_h = \\frac{4 A}{P_m}",
+          "descricao": "Duto quadrado de lado a: Dh = a. Triângulo equilátero de lado L: Dh = L·√3/3."
+        },
+        {
+          "nome": "Equação de Darcy-Weisbach (Perda Distribuída e Localizada)",
+          "latex": "h_L = f \\frac{L}{D} \\frac{V^2}{2g} + \\sum K \\frac{V^2}{2g}",
+          "descricao": "Laminar: f = 64/Re. Note que h_L cresce com V² no turbulento e linearmente com V no laminar."
+        },
+        {
+          "nome": "Força de Arrasto e Sustentação / Teorema Pi de Buckingham",
+          "latex": "F_D = \\frac{1}{2} C_D \\rho V^2 A \\quad ; \\quad \\Pi = n - k",
+          "descricao": "n = nº de variáveis físicas; k = nº de dimensões fundamentais independentes (geralmente M, L, T → k = 3)."
+        }
+      ]
+    },
+    {
+      "titulo": "2.4 Escoamento Compressível em Bocais",
+      "conteudo": "O número de Mach Ma = V / c (onde c = √(kRT) é a velocidade do som) governa efeitos de compressibilidade (significativos para Ma > 0,3). Em um bocal convergente-divergente (de Laval) isentrópico: para acelerar um escoamento subsônico (Ma < 1) a área deve DIMINUIR; na garganta atinge-se Ma = 1 (escoamento blocado/choked); para acelerar além de Ma > 1 a área deve AUMENTAR.",
+      "equacoes": [
+        {
+          "nome": "Número de Mach e Relação Área-Velocidade",
+          "latex": "\\mathrm{Ma} = \\frac{V}{\\sqrt{k R T}} \\quad ; \\quad \\frac{dA}{A} = (\\mathrm{Ma}^2 - 1) \\frac{dV}{V}",
+          "descricao": "Se Ma < 1, dA e dV têm sinais opostos; se Ma > 1, dA e dV têm o mesmo sinal."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE & CESGRANRIO: No escoamento LAMINAR em dutos, o fator de atrito f = 64/Re NÃO depende da rugosidade da parede do tubo!",
+    "CESGRANRIO: O diâmetro hidráulico de um triângulo equilátero de lado L é Dh = 4·(L²√3/4)/(3L) = L√3/3 (caiu literalmente na Transpetro 2026!).",
+    "CEBRASPE: Em um bocal apenas convergente, o escoamento jamais ultrapassa Ma = 1 na saída — o máximo atingível é a condição sônica (escoamento blocado).",
+    "CESGRANRIO: Cuidado com o fator de atrito de Darcy (f = 64/Re) versus fator de Fanning (f_F = 16/Re = f/4)."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Diâmetro Hidráulico de Duto Triangular (Estilo Transpetro 2026)",
+      "enunciado": "Um duto de seção transversal triangular equilátera de lado L opera totalmente preenchido por um fluido newtoniano em regime turbulento. Determine o diâmetro hidráulico Dh em função de L.",
+      "passos": [
+        "1. Área da seção triangular equilátera: A = (L² √3) / 4.",
+        "2. Perímetro molhado (seção cheia): Pm = 3L.",
+        "3. Aplicar Dh = 4A / Pm = 4 · (L² √3 / 4) / (3L) = (L² √3) / (3L) = L√3 / 3."
+      ],
+      "equacao_chave": "D_h = \\frac{4A}{P_m} = \\frac{4 \\cdot (\\frac{L^2\\sqrt{3}}{4})}{3L} = \\frac{L\\sqrt{3}}{3}",
+      "resposta_final": "Dh = L√3 / 3 (ou L / √3)."
+    },
+    {
+      "titulo": "Exemplo 2 — Perda de Carga em Regime Laminar",
+      "enunciado": "Óleo escoa em regime laminar (Re = 1.600) por uma tubulação horizontal de diâmetro D = 0,1 m, comprimento L = 50 m e velocidade média V = 1,0 m/s. Calcule a perda de carga distribuída h_L (use g = 10 m/s²).",
+      "passos": [
+        "1. Em regime laminar (Re < 2300), f = 64 / Re = 64 / 1600 = 0,04.",
+        "2. Aplicar Darcy-Weisbach: h_L = f · (L/D) · (V² / 2g).",
+        "3. h_L = 0,04 × (50 / 0,1) × (1² / 20) = 0,04 × 500 × 0,05 = 1,0 m."
+      ],
+      "equacao_chave": "h_L = \\frac{64}{1600} \\cdot \\frac{50}{0{,}1} \\cdot \\frac{1^2}{2 \\cdot 10} = 1{,}0\\ \\mathrm{m}",
+      "resposta_final": "h_L = 1,0 m de coluna de óleo."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "disciplina_id": "ingles",
+  "titulo": "Língua Inglesa Técnica (Oil & Gas / Engineering)",
+  "bloco": "Conhecimentos Básicos",
+  "visao_geral": "As provas da Petrobras e Transpetro trazem textos autênticos sobre transição energética, petróleo & gás, indústria 4.0 e sustentabilidade. O foco é 85% interpretação e coesão (referentes de 'it/which/their', conectivos lógicos e falsos cognatos) e 15% gramática contextual (modais e tempos verbais).",
+  "secoes": [
+    {
+      "titulo": "I.1 Conectivos (Linking Words) e Falsos Cognatos Críticos",
+      "conteudo": "• Contraste/Concessão: however, nevertheless, although, even though, despite, in spite of, whereas, yet. • Causa/Consequência: therefore, thus, hence, consequently, due to, owing to, since, as a result. • Adição: furthermore, moreover, besides, in addition. • Falsos cognatos frequentes em provas: actually (na verdade), eventually (finalmente), pretend (fingir), intend (pretender), resume (retomar), push (empurrar), comprehensive (abrangente), data (dados).",
+      "equacoes": []
+    },
+    {
+      "titulo": "I.2 Verbos Modais e Referenciação Textual",
+      "conteudo": "• Must / Have to = obrigação forte ou dedução lógica; Should / Ought to = recomendação/conselho; May / Might / Could = possibilidade/incerteza (muito cobrado quando o texto diz 'might reduce' e a banca afirma 'will certainly reduce' → ERRADO!). • Estratégia de prova: leia o enunciado antes do texto (scanning), localize palavras-chave/datas/números e confira o parágrafo exato citado.",
+      "equacoes": []
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: Troca de intensidade modal ('may/could' = possibilidade vs 'must/will' = certeza/obrigatoriedade) é a pegadinha nº 1 em itens de inglês!",
+    "CESGRANRIO: Questões de 'in the text, the word X can be replaced without change in meaning by...' exigem checar o contexto exato, não apenas o primeiro sentido do dicionário."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Conectivos de Contraste (Estilo Cesgranrio)",
+      "enunciado": "Na frase 'Although offshore wind costs dropped sharply, fossil fuels still supply most of the global energy demand', por qual expressão 'Although' pode ser substituído mantendo sentido e correção?",
+      "passos": [
+        "1. 'Although' introduz uma oração concessiva (possui sujeito 'offshore wind costs' + verbo 'dropped').",
+        "2. Sinônimos diretos que aceitam oração: 'Even though' ou 'Though'.",
+        "3. Atenção: 'Despite' e 'In spite of' exigem substantivo ou gerúndio (-ing), não oração direta (seria 'Despite the sharp drop...')."
+      ],
+      "equacao_chave": "",
+      "resposta_final": "Even though / Though."
+    }
+  ]
+}

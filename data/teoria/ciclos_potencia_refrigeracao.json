@@ -1,0 +1,69 @@
+{
+  "disciplina_id": "ciclos_potencia_refrigeracao",
+  "titulo": "Ciclos de Geração de Potência, Cogeração e Refrigeração",
+  "bloco": "Bloco II",
+  "visao_geral": "Altamente aplicável às refinarias, termelétricas e plataformas da Petrobras (cogeração vapor + energia elétrica). Abrange ciclos Rankine (superaquecimento, reaquecimento, regeneração com desaerador), Brayton (razão de pressões, regeneração, ciclo combinado Brayton-Rankine) e ciclos de refrigeração (compressão a vapor e absorção de amônia).",
+  "secoes": [
+    {
+      "titulo": "8.1 Ciclo Rankine (Vapor) e Melhorias de Eficiência",
+      "conteudo": "Compõe-se de 4 equipamentos: Bomba (1→2, compressão isentrópica de líquido), Caldeira (2→3, adição de calor isobárica), Turbina (3→4, expansão isentrópica) e Condensador (4→1, rejeição isobárica). Formas de aumentar o rendimento térmico: (1) reduzir a pressão do condensador, (2) superaquecer o vapor (também aumenta o título na saída da turbina evitando erosão nas pás!), (3) elevar a pressão da caldeira, (4) reaquecimento intermediário e (5) regeneração (extração de vapor para aquecedores de água de alimentação).",
+      "equacoes": [
+        {
+          "nome": "Rendimento Térmico e Trabalho da Bomba (Rankine)",
+          "latex": "\\eta_{\\mathrm{Rank}} = \\frac{w_T - w_B}{q_H} = 1 - \\frac{h_4 - h_1}{h_3 - h_2} \\quad ; \\quad w_B \\approx v_1 (P_2 - P_1)",
+          "descricao": "O trabalho da bomba é muito pequeno (< 2% do trabalho da turbina) devido ao baixo volume específico do líquido."
+        },
+        {
+          "nome": "Fator de Utilização em Cogeração",
+          "latex": "\\epsilon_u = \\frac{\\dot{W}_{\\mathrm{liq}} + \\dot{Q}_p}{\\dot{Q}_{\\mathrm{comb}}}",
+          "descricao": "Aproveita o calor rejeitado para aquecimento de processo industrial (ε_u pode superar 75–85%)."
+        }
+      ]
+    },
+    {
+      "titulo": "8.2 Ciclo Brayton (Turbinas a Gás) e Ciclos Combinados",
+      "conteudo": "Ciclo padrão a ar de turbinas a gás: compressão isentrópica (1→2), combustão isobárica (2→3), expansão isentrópica (3→4) e rejeição isobárica (4→1). Diferente do Rankine, o compressor consome grande fração do trabalho da turbina (razão de trabalho reverso de 40% a 60%). No Ciclo Combinado, os gases quentes de exaustão da turbina a gás (Brayton, ciclo superior) alimentam uma caldeira de recuperação (HRSG) que gera vapor para um ciclo Rankine (ciclo inferior), elevando η global acima de 55–60%!",
+      "equacoes": [
+        {
+          "nome": "Rendimento Térmico do Ciclo Brayton Padrão a Ar",
+          "latex": "\\eta_{\\mathrm{Brayton}} = 1 - \\frac{1}{r_p^{(k-1)/k}} \\quad ; \\quad r_p = \\frac{P_2}{P_1}",
+          "descricao": "Em ciclo Brayton ideal, T2/T1 = T3/T4 = r_p^((k-1)/k) → T1·T3 = T2·T4!"
+        },
+        {
+          "nome": "Eficiência do Ciclo Combinado (Sem Queima Suplementar)",
+          "latex": "\\eta_{\\mathrm{comb}} = \\eta_B + \\eta_R - \\eta_B \\eta_R",
+          "descricao": "Ex: se η_Brayton = 35% e η_Rankine = 35%, η_comb = 0,35 + 0,35 - 0,1225 = 57,75%."
+        }
+      ]
+    },
+    {
+      "titulo": "8.3 Ciclos de Refrigeração: Compressão de Vapor e Absorção de Amônia",
+      "conteudo": "No ciclo por compressão de vapor: Compressor (1→2), Condensador (2→3), Válvula de Expansão (3→4, estrangulamento ISOENTÁLPICO: h3 = h4, irreversível!) e Evaporador (4→1). No ciclo por absorção de amônia (NH3 = refrigerante; água = absorvente), substitui-se o compressor mecânico por absorvedor + bomba de líquido + gerador (fonte de calor residual/vapor), reduzindo drasticamente o consumo de trabalho elétrico.",
+      "equacoes": [
+        {
+          "nome": "Coeficiente de Eficácia (COP) — Compressão de Vapor",
+          "latex": "\\mathrm{COP}_R = \\frac{q_L}{w_c} = \\frac{h_1 - h_4}{h_2 - h_1}",
+          "descricao": "Capacidade frigorífica em TR: 1 TR = 3,517 kW = 12.000 BTU/h."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CESGRANRIO: Em um ciclo Brayton ideal (calores específicos constantes), SEMPRE vale T2/T1 = T3/T4, logo T3 = (T2 · T4) / T1 (caiu na prova da Transpetro 2026!).",
+    "CEBRASPE: Na válvula de expansão do ciclo de refrigeração, a ENTALPIA permanece constante (h3 = h4), mas a ENTROPIA AUMENTA (processo irreversível, NÃO isentrópico!).",
+    "CEBRASPE: O ciclo de absorção de amônia possui COP inferior ao de compressão de vapor, porém é economicamente vantajoso quando há calor residual/vapor barato disponível na refinaria."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Temperatura de Entrada da Turbina no Ciclo Brayton (Transpetro 2026)",
+      "enunciado": "Em um ciclo Brayton ideal com gás perfeito (cp constante), têm-se T1 = 300 K (entrada do compressor), T2 = 600 K (saída do compressor) e T4 = 850 K (saída da turbina). Calcule a temperatura T3 na entrada da turbina.",
+      "passos": [
+        "1. Nos processos isentrópicos (1→2 e 3→4) entre as mesmas pressões P1 e P2: T2/T1 = r_p^((k-1)/k) = T3/T4.",
+        "2. Razão de temperaturas no compressor: T2 / T1 = 600 / 300 = 2.",
+        "3. Logo, T3 / T4 = 2 → T3 = 2 × 850 = 1.700 K."
+      ],
+      "equacao_chave": "T_3 = T_4 \\left(\\frac{T_2}{T_1}\\right) = 850 \\cdot \\frac{600}{300} = 1700\\ \\mathrm{K}",
+      "resposta_final": "T3 = 1.700 K."
+    }
+  ]
+}

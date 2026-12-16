@@ -1,0 +1,47 @@
+{
+  "disciplina_id": "soldagem",
+  "titulo": "Metalurgia da Soldagem, Processos Industriais e Oxicorte",
+  "bloco": "Bloco III",
+  "visao_geral": "Um dos tópicos mais amados pela Petrobras! Cobre ciclo térmico e ZTA, Carbono Equivalente (CE), trincas a frio (induzidas por hidrogênio), trincas a quente (solidificação/enxofre) e decoesão lamelar, pré/pós-aquecimento e PWHT, além dos processos SMAW, GTAW (TIG), GMAW (MIG/MAG), SAW (Arco Submerso) e Oxicorte.",
+  "secoes": [
+    {
+      "titulo": "13.1 Metalurgia da Soldagem, Carbono Equivalente e Trincas",
+      "conteudo": "• Trinca a Frio (Induzida por Hidrogênio / Sob Cordão): ocorre na ZTA abaixo de 200 °C (horas após soldar!) e exige 3 fatores simultâneos: (1) microestrutura suscetível (martensita dura), (2) hidrogênio difusível (umidade no revestimento/fluxo) e (3) tensões residuais trativas. Prevenção: PRÉ-AQUECIMENTO (reduz taxa de resfriamento evitando martensita), eletrodos básicos baixo hidrogênio (E7018) secos em estufa e pós-aquecimento! • Trinca a Quente (Solidificação): ocorre no centro da zona fundida durante a solidificação devido a filmes líquidos de baixo ponto de fusão (impurezas de Enxofre S e Fósforo P → FeS). Controlada por Mn/S alto. • Decoesão Lamelar: trincamento em degraus no metal de base sob a ZTA em chapas grossas com inclusões não metálicas (MnS) laminadas, quando submetidas a tensões na direção da ESPESSURA (juntas em T ou canto).",
+      "equacoes": [
+        {
+          "nome": "Aporte Térmico (Heat Input)",
+          "latex": "H = \\eta \\frac{V \\cdot I}{v}",
+          "descricao": "V = tensão (V); I = corrente (A); v = velocidade de soldagem (mm/s ou cm/min); η = eficiência térmica."
+        },
+        {
+          "nome": "Carbono Equivalente (Fórmula IIW)",
+          "latex": "\\mathrm{CE}_{\\mathrm{IIW}} = \\mathrm{C} + \\frac{\\mathrm{Mn}}{6} + \\frac{\\mathrm{Cr} + \\mathrm{Mo} + \\mathrm{V}}{5} + \\frac{\\mathrm{Ni} + \\mathrm{Cu}}{15}",
+          "descricao": "CE < 0,40%: boa soldabilidade; CE > 0,45%: exige pré-aquecimento e controle de hidrogênio."
+        }
+      ]
+    },
+    {
+      "titulo": "13.2 Processos de Soldagem a Arco e Oxicorte",
+      "conteudo": "• SMAW (Eletrodo Revestido): versátil, campo/altura, eletrodo consumível revestido (ex: E7018 = 70 ksi, todas posições, revestimento básico com pó de ferro e baixo H2). • GTAW (TIG): eletrodo NÃO consumível de tungstênio, gás inerte (Ar/He), altíssima qualidade (passe de raiz em tubulações), baixa taxa de deposição. • GMAW (MIG/MAG): arame-eletrodo contínuo consumível; MIG usa gás inerte (Ar/He — não ferrosos/inox); MAG usa gás ativo (CO2 ou Ar+CO2 — aços carbono). Alta produtividade. • SAW (Arco Submerso / Unionmelt): arco protegido sob manta de fluxo granular; altíssima taxa de deposição e penetração, restrito às posições PLANA e HORIZONTAL em filete! • Oxicorte: corte por OXIDAÇÃO exotérmica do ferro aquecido ao rubro por chama oxiacetilênica + jato de O2 puro. NÃO funciona bem em aços inoxidáveis nem alumínio (óxidos refratários de Cr2O3 e Al2O3 impedem a reação!).",
+      "equacoes": []
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: O PRÉ-AQUECIMENTO reduz a taxa de resfriamento (Δt8/5 maior), evitando formação de martensita dura na ZTA e permitindo a difusão/escape do hidrogênio → principal medida contra TRINCA A FRIO!",
+    "CESGRANRIO: O processo de Arco Submerso (SAW) tem a MAIOR taxa de deposição e eficiência térmica (~95%), mas SÓ pode ser executado nas posições plana e horizontal (o fluxo granular cairia na sobrecabeça/vertical)!",
+    "CEBRASPE: O oxicorte convencional NÃO corta aços inoxidáveis nem alumínio porque o ponto de fusão dos seus óxidos (Cr2O3, Al2O3) é MAIOR que o do metal base — para esses materiais usa-se corte a plasma ou laser."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Cálculo de Aporte Térmico e Carbono Equivalente",
+      "enunciado": "Uma solda SMAW (η = 0,80) é executada com V = 25 V, I = 150 A e velocidade de avanço v = 5 mm/s. Calcule o aporte térmico H em kJ/mm.",
+      "passos": [
+        "1. Aplicar H = η · (V · I) / v.",
+        "2. Potência elétrica: V · I = 25 × 150 = 3.750 W = 3,75 kJ/s.",
+        "3. Aporte térmico: H = 0,80 × 3,75 / 5 = 0,60 kJ/mm."
+      ],
+      "equacao_chave": "H = 0{,}80 \\cdot \\frac{25 \\cdot 150}{5} = 600\\ \\mathrm{J/mm} = 0{,}60\\ \\mathrm{kJ/mm}",
+      "resposta_final": "H = 0,60 kJ/mm."
+    }
+  ]
+}

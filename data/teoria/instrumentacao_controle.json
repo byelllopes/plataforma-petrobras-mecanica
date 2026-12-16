@@ -1,0 +1,48 @@
+{
+  "disciplina_id": "instrumentacao_controle",
+  "titulo": "Instrumentação Industrial, Controle PID e Simbologia ISA",
+  "bloco": "Bloco III",
+  "visao_geral": "Cobra medição das 4 variáveis clássicas de processo (pressão, temperatura, nível e vazão), simbologia ISA-5.1 (tags P&ID), válvulas de controle (ar-abre/ar-fecha — falha segura) e ação de controladores PID (P, I e D).",
+  "secoes": [
+    {
+      "titulo": "14.1 Medição das 4 Variáveis de Processo e Simbologia ISA-5.1",
+      "conteudo": "• Pressão: Tubo de Bourdon, diafragma, fole, sensores piezoelétricos/capacitivos (transmissor de ΔP). • Temperatura: Termopar (Efeito Seebeck — junção de 2 metais distintos, ampla faixa até > 1200 °C, ex: Tipo K = Cromel/Alumel), Termorresistência RTD (Pt100 — platina 100 Ω a 0 °C, altíssima precisão/linearidade até ~600 °C), Termistor (NTC/PTC) e Pirômetro óptico. • Vazão: Placa de orifício / Venturi / Bocal (vazão proporcional à RAIZ QUADRADA do ΔP!), Rotâmetro (área variável), Turbina, Magnético (exige fluido condutor!), Ultrassônico e Coriolis (mede VAZÃO MÁSSICA direta e densidade!). • Nível: Pressão diferencial (coluna hidrostática), flutuador/deslocador (empuxo), radar, ultrassom e capacitivo. • ISA-5.1 (1ª letra = variável medida; letras seguintes = função): PT (Transmissor de Pressão), FIC (Controlador Indicador de Vazão), LT (Transmissor de Nível), TCV (Válvula Controladora de Temperatura), PSV (Válvula de Segurança de Pressão).",
+      "equacoes": [
+        {
+          "nome": "Relação Vazão × Pressão Diferencial (Placa de Orifício / Venturi)",
+          "latex": "Q = C_d A_o \\sqrt{\\frac{2 \\Delta P}{\\rho (1 - \\beta^4)}} \\quad \\Longrightarrow \\quad Q \\propto \\sqrt{\\Delta P}",
+          "descricao": "Para dobrar a vazão Q, a pressão diferencial ΔP aumenta 4 vezes!"
+        }
+      ]
+    },
+    {
+      "titulo": "14.2 Controle de Processos Industriais (Controlador PID)",
+      "conteudo": "• Ação Proporcional (P): resposta instantânea proporcional ao erro e(t); reduz tempo de subida, MAS deixa erro em regime permanente (offset) em sistemas sem integrador! • Ação Integral (I): integra o erro no tempo → ELIMINA completamente o erro em regime permanente (offset = 0), porém pode aumentar sobressinal (overshoot) e tornar a resposta mais oscilatória. • Ação Derivativa (D): antecipa a tendência pela taxa de variação de(t)/dt → amortece oscilações e aumenta estabilidade, mas amplifica ruídos de alta frequência (evitada em malhas ruidosas de vazão!).",
+      "equacoes": [
+        {
+          "nome": "Lei de Controle PID Ideal",
+          "latex": "u(t) = K_p \\left[ e(t) + \\frac{1}{T_i} \\int_0^t e(\\tau)\\,d\\tau + T_d \\frac{de(t)}{dt} \\right]",
+          "descricao": "K_p = ganho proporcional; T_i = tempo integral (reset); T_d = tempo derivativo."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: A ação INTEGRAL (I) é a responsável por ZERAR o erro em regime permanente (offset); a ação proporcional (P) sozinha não elimina o offset em processos autorreguláveis!",
+    "CESGRANRIO: O medidor tipo CORIOLIS mede diretamente a VAZÃO MÁSSICA (independente de variações de pressão, temperatura ou viscosidade), enquanto o magnético exige condutividade elétrica mínima do fluido (não mede hidrocarbonetos puros!).",
+    "CEBRASPE: Em placas de orifício, a perda de carga permanente é ALTA (comparada ao tubo de Venturi), mas o custo de instalação é bem menor."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Leitura de Transmissor de Vazão por Placa de Orifício",
+      "enunciado": "Uma placa de orifício apresenta ΔP = 100 kPa quando a vazão é Q = 200 m³/h. Qual será a vazão quando o transmissor medir ΔP = 25 kPa?",
+      "passos": [
+        "1. Pela equação de pressão diferencial, Q2 / Q1 = √(ΔP2 / ΔP1).",
+        "2. Q2 / 200 = √(25 / 100) = √0,25 = 0,5.",
+        "3. Q2 = 200 × 0,5 = 100 m³/h."
+      ],
+      "equacao_chave": "Q_2 = Q_1 \\sqrt{\\frac{\\Delta P_2}{\\Delta P_1}} = 200 \\sqrt{\\frac{25}{100}} = 100\\ \\mathrm{m^3/h}",
+      "resposta_final": "Q2 = 100 m³/h (reduzir ΔP a 1/4 reduz a vazão à metade)."
+    }
+  ]
+}

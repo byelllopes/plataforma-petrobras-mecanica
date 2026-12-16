@@ -1,0 +1,68 @@
+{
+  "disciplina_id": "dinamica_mecanismos",
+  "titulo": "Fundamentos da Dinâmica e Cinemática de Mecanismos",
+  "bloco": "Bloco I",
+  "visao_geral": "Cobra cinemática e cinética plana de corpos rígidos (rolamento sem deslizamento, aceleração de Coriolis, Princípio de D'Alembert), momento de inércia de massa, efeito giroscópico e cinemática de mecanismos de barras (Critério de Grashof, graus de liberdade de Kutzbach) e trens de engrenagens.",
+  "secoes": [
+    {
+      "titulo": "4.1 Dinâmica do Corpo Rígido e Rolamento sem Deslizamento",
+      "conteudo": "No movimento plano geral de um corpo rígido, as equações de Newton-Euler acoplam translação do centro de massa G e rotação em torno de G. No rolamento sem deslizamento de um disco/cilindro de raio r sobre superfície fixa, o ponto de contato tem velocidade instantânea nula (Centro Instantâneo de Rotação), implicando v_G = ω·r e a_G = α·r.",
+      "equacoes": [
+        {
+          "nome": "Equações de Newton-Euler (Movimento Plano)",
+          "latex": "\\sum \\vec{F} = m \\vec{a}_G \\quad ; \\quad \\sum M_G = I_G \\alpha",
+          "descricao": "Para disco/cilindro maciço: I_G = (1/2)mr²; anel fino: mr²; barra delgada: (1/12)mL²."
+        },
+        {
+          "nome": "Teorema dos Eixos Paralelos (Steiner) e Energia Cinética",
+          "latex": "I_O = I_G + m d^2 \\quad ; \\quad T = \\frac{1}{2} m v_G^2 + \\frac{1}{2} I_G \\omega^2",
+          "descricao": "No rolamento sem deslizamento, a força de atrito estático NÃO realiza trabalho!"
+        }
+      ]
+    },
+    {
+      "titulo": "4.2 Princípio de D'Alembert, Coriolis e Efeito Giroscópico",
+      "conteudo": "O Princípio de D'Alembert transforma um problema dinâmico em equilíbrio estático equivalente introduzindo forças de inércia (-m·a_G) e conjugados de inércia (-I_G·α). Em referenciais rotativos, surge a aceleração de Coriolis (2ω × v_rel). Em rotores girando em alta rotação ω_s sujeitos a precessão Ω (ex: turbinas em navios/FPSOs), surge um momento giroscópico perpendicular a ambos.",
+      "equacoes": [
+        {
+          "nome": "Aceleração de Coriolis e Momento Giroscópico",
+          "latex": "\\vec{a}_{\\mathrm{Cor}} = 2 \\vec{\\omega} \\times \\vec{v}_{\\mathrm{rel}} \\quad ; \\quad \\vec{M}_g = \\vec{\\Omega} \\times (I_s \\vec{\\omega}_s)",
+          "descricao": "Crítico em equipamentos rotativos embarcados em plataformas offshore."
+        }
+      ]
+    },
+    {
+      "titulo": "4.3 Mecanismos de Barras e Trens de Engrenagens",
+      "conteudo": "A mobilidade (graus de liberdade M) de um mecanismo plano é dada pelo critério de Grübler-Kutzbach. Em mecanismos de 4 barras, a Lei de Grashof (S + L ≤ P + Q) garante que pelo menos um elo consegue dar rotação completa (360°). Em engrenagens conjugadas, o passo circular e o módulo m = d/z devem ser iguais.",
+      "equacoes": [
+        {
+          "nome": "Critério de Kutzbach (Mobilidade Plana)",
+          "latex": "M = 3(n - 1) - 2 j_1 - j_2",
+          "descricao": "n = nº de elos (incluindo terra); j1 = juntas de 1 GDL (pino/prismática); j2 = juntas de 2 GDL (came/engrenagem)."
+        },
+        {
+          "nome": "Relação de Transmissão em Engrenagens",
+          "latex": "i = \\frac{\\omega_1}{\\omega_2} = \\frac{z_2}{z_1} = \\frac{d_2}{d_1} = \\frac{T_2}{T_1} \\quad ; \\quad m = \\frac{d}{z}",
+          "descricao": "Distância entre centros de engrenagens externas: C = m(z1 + z2)/2."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: No rolamento puro sem deslizamento de um cilindro em plano inclinado, a força de atrito estático é essencial para gerar o torque de rotação, mas seu TRABALHO é nulo porque o ponto de aplicação tem velocidade zero!",
+    "CESGRANRIO: Um cilindro maciço (I = 0,5mr²) desce um plano inclinado mais rápido que um aro/tubo fino (I = mr²) de mesma massa e raio, pois aloca menos energia cinética na rotação."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Aceleração de Cilindro Maciço em Plano Inclinado",
+      "enunciado": "Um cilindro maciço homogêneo rola sem deslizar a partir do repouso descendo uma rampa inclinada de θ = 30° (sen 30° = 0,5). Determine sua aceleração linear a_G (use g = 10 m/s²).",
+      "passos": [
+        "1. Equação de translação paralela à rampa: m·g·senθ - f_at = m·a_G.",
+        "2. Equação de rotação em torno de G: f_at · r = I_G · α = (0,5 m r²) · (a_G / r) → f_at = 0,5 m a_G.",
+        "3. Substituindo: m·g·senθ = 1,5 m·a_G → a_G = (2/3) g senθ = (2/3) × 10 × 0,5 = 3,33 m/s²."
+      ],
+      "equacao_chave": "a_G = \\frac{g \\sin\\theta}{1 + \\frac{I_G}{m r^2}} = \\frac{2}{3} g \\sin 30^\\circ = 3{,}33\\ \\mathrm{m/s^2}",
+      "resposta_final": "a_G = 3,33 m/s² (independente da massa e do raio do cilindro!)."
+    }
+  ]
+}

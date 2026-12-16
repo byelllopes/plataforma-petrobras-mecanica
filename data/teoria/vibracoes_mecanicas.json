@@ -1,0 +1,69 @@
+{
+  "disciplina_id": "vibracoes_mecanicas",
+  "titulo": "Vibrações Mecânicas e Rotodinâmica",
+  "bloco": "Bloco II",
+  "visao_geral": "Altíssima relevância prática para Engenheiros de Equipamentos da Petrobras (monitoramento preditivo de turbomáquinas, bombas e compressores). Foco em sistemas de 1 GDL (livre e forçado), fator de amortecimento ζ, decremento logarítmico, transmissibilidade e isolamento de vibrações (r > √2), velocidade crítica de rotores e modos naturais de sistemas de 2+ GDL.",
+  "secoes": [
+    {
+      "titulo": "6.1 Sistemas de 1 GDL: Vibração Livre (Não Amortecida e Amortecida)",
+      "conteudo": "A equação do movimento m·x'' + c·x' + k·x = 0 define a frequência natural não amortecida ω_n e o fator de amortecimento ζ = c / c_c. Para 0 < ζ < 1 (subamortecido), o sistema oscila com amplitude decaindo exponencialmente na frequência amortecida ω_d < ω_n. Para ζ = 1 (criticamente amortecido) ou ζ > 1 (superamortecido), NÃO há oscilação.",
+      "equacoes": [
+        {
+          "nome": "Frequência Natural, Amortecimento Crítico e Frequência Amortecida",
+          "latex": "\\omega_n = \\sqrt{\\frac{k}{m}} \\quad ; \\quad c_c = 2\\sqrt{k m} \\quad ; \\quad \\omega_d = \\omega_n \\sqrt{1 - \\zeta^2}",
+          "descricao": "f_n = ω_n / (2π) em Hz. Note que molas em paralelo somam (k_eq = k1+k2); em série: 1/k_eq = 1/k1 + 1/k2."
+        },
+        {
+          "nome": "Decremento Logarítmico (Identificação Experimental de ζ)",
+          "latex": "\\delta = \\ln\\left(\\frac{x_1}{x_2}\\right) = \\frac{2\\pi\\zeta}{\\sqrt{1 - \\zeta^2}}",
+          "descricao": "Para amortecimento pequeno (ζ < 0,1): δ ≈ 2πζ."
+        }
+      ]
+    },
+    {
+      "titulo": "6.2 Excitação Harmônica, Ressonância, FRF e Isolamento de Vibrações",
+      "conteudo": "Sob força harmônica F0·cos(ωt), a razão de frequências r = ω / ω_n controla o fator de amplificação dinâmica. Em r = 1 (ressonância sem amortecimento), a amplitude tende ao infinito e o ângulo de fase φ = 90°. No isolamento de máquinas rotativas, a transmissibilidade TR só é menor que 1 (efetivo isolamento) quando r > √2 ≈ 1,414!",
+      "equacoes": [
+        {
+          "nome": "Fator de Amplificação Dinâmica (FRF)",
+          "latex": "\\frac{X}{F_0 / k} = \\frac{1}{\\sqrt{(1 - r^2)^2 + (2 \\zeta r)^2}} \\quad ; \\quad r = \\frac{\\omega}{\\omega_n}",
+          "descricao": "Na ressonância (r = 1): fator de amplificação Q = 1 / (2ζ)."
+        },
+        {
+          "nome": "Transmissibilidade (Isolamento de Vibração)",
+          "latex": "\\mathrm{TR} = \\frac{F_T}{F_0} = \\sqrt{\\frac{1 + (2\\zeta r)^2}{(1 - r^2)^2 + (2\\zeta r)^2}}",
+          "descricao": "CRÍTICO: Para r > √2, AUMENTAR o amortecimento ζ PIORA (aumenta) a transmissibilidade!"
+        }
+      ]
+    },
+    {
+      "titulo": "6.3 Rotodinâmica e Sistemas de Múltiplos Graus de Liberdade",
+      "conteudo": "Um rotor com excentricidade e gera força centrífuga de desbalanceamento F_d = m·e·ω² (cresce com o quadrado da rotação — frequência 1X na análise espectral FFT). A velocidade crítica ocorre quando a rotação coincide com a frequência natural lateral do eixo (ω_cr = √(k/m)). Em sistemas de n GDL, as frequências naturais e modos de vibrar são obtidos pelo problema de autovalor det([K] - ω²[M]) = 0.",
+      "equacoes": [
+        {
+          "nome": "Problema de Autovalor (n GDL)",
+          "latex": "\\det\\left([K] - \\omega^2 [M]\\right) = 0",
+          "descricao": "Cada autovalor ω_i² corresponde a uma frequência natural e seu autovetor {φ_i} ao modo de vibrar."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE & CESGRANRIO: A região de isolamento de vibração (TR < 1) exige r = ω/ω_n > √2 (1,414). Acima de √2, adicionar amortecimento AUMENTA a força transmitida à fundação!",
+    "CEBRASPE: Em análise de vibrações (manutenção preditiva), desbalanceamento aparece predominantemente em 1× RPM (radial); desalinhamento aparece em 1× e 2× RPM (com forte componente axial!).",
+    "CESGRANRIO: O pico de ressonância de um sistema amortecido ocorre ligeiramente ABAIXO de ω_n (em r = √(1 - 2ζ²)), e não exatamente em r = 1."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Isolamento de Bomba Centrífuga (Estilo Petrobras/Cesgranrio)",
+      "enunciado": "Uma bomba de massa m = 200 kg opera a 1.800 rpm. Determine a rigidez máxima k dos isoladores (sem amortecimento) para que a transmissibilidade de força à base seja no máximo 25% (TR ≤ 0,25).",
+      "passos": [
+        "1. Converter rotação para rad/s: ω = 1800 × 2π / 60 = 60π ≈ 188,5 rad/s.",
+        "2. Sem amortecimento (ζ = 0) e na região de isolamento (r > √2): TR = 1 / (r² - 1) = 0,25 → r² - 1 = 4 → r² = 5.",
+        "3. Como r² = ω² / ω_n² = m·ω² / k → k = m·ω² / r² = 200 × (188,5)² / 5 ≈ 1,42 × 10⁶ N/m = 1.421 kN/m."
+      ],
+      "equacao_chave": "k = \\frac{m \\omega^2}{r^2} = \\frac{200 \\cdot (60\\pi)^2}{5} \\approx 1{,}42\\ \\mathrm{MN/m}",
+      "resposta_final": "Rigidez equivalente máxima k ≈ 1,42 MN/m (ou 1.421 kN/m)."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "disciplina_id": "corrosao",
+  "titulo": "Corrosão Eletroquímica, Alta Temperatura e Proteção Anticorrosiva",
+  "bloco": "Bloco III",
+  "visao_geral": "Tema vital na Petrobras e Transpetro (integridade de dutos, cascos de FPSO, tanques e vasos). Foco nos mecanismos eletroquímicos (ânodo oxida/corrói, cátodo reduz/protegido), formas de corrosão (pite, fresta, galvânica, intergranular/sensitização em aços inox, sob tensão/CST, H2S/fragilização por H2) e proteção catódica (ânodo galvânico vs corrente impressa).",
+  "secoes": [
+    {
+      "titulo": "11.1 Pilha Eletroquímica e Formas Críticas de Corrosão Industrial",
+      "conteudo": "Na corrosão eletroquímica há 4 elementos indispensáveis: ânodo (sofre oxidação: M → Mⁿ⁺ + ne⁻), cátodo (sofre redução: ex. O2 + 2H2O + 4e⁻ → 4OH⁻), eletrólito (condutor iônico) e ligação metálica (condutor eletrônico). • Corrosão Galvânica: acoplamento de metais distintos — o menos nobre (menor potencial) vira ânodo; é MUITO mais severa quando a área catódica é grande e a área anódica é pequena! • Pite (pitting) e Fresta: corrosão localizada perigosíssima em aços inoxidáveis na presença de íons CLORETO (Cl⁻, água do mar). • Intergranular (Sensitização): aquecimento de aços inox austeníticos entre 450–850 °C precipita carbonetos de cromo (Cr23C6) nos contornos de grão, empobrecendo o Cr adjacente! Solução: aços baixo carbono (304L/316L) ou estabilizados com Ti/Nb (321/347).",
+      "equacoes": [
+        {
+          "nome": "Equação de Nernst e Lei de Faraday (Perda de Massa)",
+          "latex": "E = E^0 + \\frac{R T}{n F} \\ln\\left(\\frac{[\\mathrm{Ox}]}{[\\mathrm{Red}]}\\right) \\quad ; \\quad m = \\frac{M \\cdot I \\cdot t}{n F}",
+          "descricao": "F = 96.485 C/mol (Constante de Faraday); I = corrente de corrosão (A); t = tempo (s)."
+        },
+        {
+          "nome": "Índice PREN (Resistência à Corrosão por Pites em Inox)",
+          "latex": "\\mathrm{PREN} = \\% \\mathrm{Cr} + 3{,}3(\\% \\mathrm{Mo}) + 16(\\% \\mathrm{N})",
+          "descricao": "Superduplex (PREN > 40) são amplamente usados em água do mar na Petrobras."
+        }
+      ]
+    },
+    {
+      "titulo": "11.2 Métodos de Proteção Anticorrosiva e Proteção Catódica",
+      "conteudo": "• Proteção Catódica Galvânica (Ânodos de Sacrifício): conecta-se metal mais ativo (Zn, Mg ou Al) à estrutura de aço (que se torna o cátodo). Não requer fonte externa; ideal para resistividades baixas (água do mar/plataformas). • Proteção Catódica por Corrente Impressa: usa fonte DC (retificador) com polo NEGATIVO na estrutura protegida e polo POSITIVO em ânodos inertes (grafite, Fe-Si-Cr, Ti revestido com MMO). Ideal para longos dutos enterrados (Transpetro!). • Inibidores de corrosão, revestimentos (epóxi, poliuretano, FBE, galvanização) e controle de pH/desaeração.",
+      "equacoes": []
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: Na proteção catódica por corrente impressa, a tubulação/estrutura a ser protegida é ligada ao polo NEGATIVO do retificador (recebe elétrons → cátodo)!",
+    "CESGRANRIO: O revestimento com ESTANHO (folha de flandres) protege o aço APENAS por barreira; se riscar, o aço (menos nobre) corrói acelerado! Já o ZINCO (galvanização) oferece proteção por barreira E catódica (ânodo de sacrifício)!",
+    "CEBRASPE: Em corrosão galvânica, a pior situação geométrica é CÁTODO GRANDE + ÂNODO PEQUENO (ex: parafuso de aço carbono em chapa de aço inox)."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Seleção de Aço Inox contra Sensitização em Solda",
+      "enunciado": "Uma tubulação de aço inoxidável AISI 304 sofreu corrosão intergranular na ZTA logo após a soldagem. Explique o mecanismo metalúrgico e indique duas soluções de engenharia.",
+      "passos": [
+        "1. Mecanismo: durante a soldagem, a ZTA permanece na faixa crítica de 450–850 °C, promovendo precipitação de carbonetos de cromo (Cr23C6) nos contornos de grão (sensitização), deixando a vizinhança com menos de 11% de Cr (perda da passivação).",
+        "2. Solução 1: Substituir por aço de extra-baixo carbono (AISI 304L ou 316L, com C ≤ 0,03%).",
+        "3. Solução 2: Utilizar aços estabilizados com titânio (AISI 321) ou nióbio (AISI 347), ou aplicar tratamento térmico de solubilização (~1050 °C + resfriamento rápido)."
+      ],
+      "equacao_chave": "23\\,\\mathrm{Cr} + 6\\,\\mathrm{C} \\longrightarrow \\mathrm{Cr}_{23}\\mathrm{C}_6 \\quad (450\\text{--}850\\,^\\circ\\mathrm{C})",
+      "resposta_final": "Sensitização por precipitação de Cr23C6; evitar usando AISI 304L/316L, 321/347 ou solubilização."
+    }
+  ]
+}

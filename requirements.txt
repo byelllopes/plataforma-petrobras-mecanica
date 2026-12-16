@@ -1,0 +1,15 @@
+# Interface Web & Visualização
+streamlit>=1.45.0
+pandas>=2.2.0
+plotly>=5.24.0
+
+# Geração de Apostilas PDF & Renderização de Equações LaTeX
+fpdf2>=2.8.0
+matplotlib>=3.9.0
+Pillow>=10.0.0
+
+# Coleta de Dados, Parsing de Provas PDF & Curadoria de Videoaulas
+pymupdf>=1.25.0
+requests>=2.32.0
+beautifulsoup4>=4.12.0
+yt-dlp>=2025.1.0

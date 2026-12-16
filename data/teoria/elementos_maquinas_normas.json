@@ -1,0 +1,58 @@
+{
+  "disciplina_id": "elementos_maquinas_normas",
+  "titulo": "Elementos de Máquinas, Fadiga, END, Normas (NR-13/ASME/API) e Manutenção",
+  "bloco": "Complementar Cesgranrio / Normas",
+  "visao_geral": "Bloco estratégico que concentra dezenas de questões nas provas da Cesgranrio (Petrobras e Transpetro) e itens interdisciplinares no Cebraspe: fadiga (curva S-N, Goodman/Soderberg/Gerber), rolamentos (vida L10), parafusos, selos mecânicos, Ensaios Não Destrutivos (LP, PM, US, RX), NR-13 (caldeiras, vasos de pressão e tubulações) e Engenharia de Manutenção/Confiabilidade (MTBF, MTTR, Disponibilidade, RCM e FMEA).",
+  "secoes": [
+    {
+      "titulo": "C.1 Fadiga de Materiais e Vida Útil de Rolamentos",
+      "conteudo": "A fadiga é responsável por ~80% das falhas mecânicas em serviço, ocorrendo sob tensões cíclicas ABAIXO do limite de escoamento! Aços apresentam limite de resistência à fadiga (patamar horizontal S_e em ~10⁶ ciclos); ligas de alumínio NÃO têm patamar bem definido. Para tensões alternadas (σ_a) com tensão média (σ_m > 0), usam-se os critérios de Soderberg (mais conservador, usa S_y), Goodman Modificado (usa S_ut, mais usado) e Gerber (parabólico).",
+      "equacoes": [
+        {
+          "nome": "Critério de Goodman Modificado e Soderberg (Fadiga)",
+          "latex": "\\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_{ut}} = \\frac{1}{n} \\quad (\\mathrm{Goodman}) \\quad ; \\quad \\frac{\\sigma_a}{S_e} + \\frac{\\sigma_m}{S_y} = \\frac{1}{n} \\quad (\\mathrm{Soderberg})",
+          "descricao": "Ordem de conservadorismo: Soderberg (mais conservador) > Goodman > Gerber."
+        },
+        {
+          "nome": "Vida Nominal de Rolamentos (L10 em milhões de revoluções)",
+          "latex": "L_{10} = \\left(\\frac{C}{P}\\right)^p",
+          "descricao": "C = capacidade de carga dinâmica; P = carga equivalente; p = 3 (rolamentos de esferas) ou p = 10/3 (rolos)."
+        }
+      ]
+    },
+    {
+      "titulo": "C.2 Ensaios Não Destrutivos (END) e NR-13 / Normas API-ASME",
+      "conteudo": "• Líquido Penetrante (LP): detecta APENAS descontinuidades ABERTAS à superfície em materiais não porosos (ferromagnéticos ou não!). • Partículas Magnéticas (PM): detecta descontinuidades superficiais e SUBSUPERFICIAIS (até ~3 mm), EXCLUSIVO para materiais FERROMAGNÉTICOS (não funciona em aço inox austenítico 304/316!). • Ultrassom (US) e Radiografia (RX/Gamagrafia): ensaios VOLUMÉTRICOS (internos). US é excelente para trincas planares e medição de espessura; RX detecta porosidade/inclusões de escória com registro permanente em filme. • NR-13: regula segurança em Caldeiras (Cat. A: P ≥ 1.960 kPa ou volume > 100 L e P > 588 kPa conforme revisão vigente; Cat. B: demais), Vasos de Pressão (classificados por Classe de Fluido A–D × Grupo de Potencial de Risco P·V → Categorias I a V), Tubulações e Tanques Metálicos de Armazenamento. • Normas clássicas Petrobras: ASME VIII Div. 1/2 (Vasos de Pressão), ASME B31.3 (Tubulações de Processo), API 610 (Bombas Centrífugas), API 617 (Compressores Centrífugos), API 650 (Tanques Atmosféricos).",
+      "equacoes": []
+    },
+    {
+      "titulo": "C.3 Engenharia de Manutenção e Confiabilidade (MTBF, MTTR e Disponibilidade)",
+      "conteudo": "• Manutenção Corretiva (após falha), Preventiva (baseada em tempo/ciclo fixo), Preditiva (baseada em condição — análise de vibração, termografia, análise de óleo, ultrassom) e Detectiva (busca de falhas ocultas em sistemas de proteção/PSVs). • Disponibilidade Inerente depende de MTBF (tempo médio entre falhas — confiabilidade) e MTTR (tempo médio para reparo — mantenabilidade).",
+      "equacoes": [
+        {
+          "nome": "Confiabilidade Exponencial e Disponibilidade Inerente",
+          "latex": "R(t) = e^{-\\lambda t} = e^{-t / \\mathrm{MTBF}} \\quad ; \\quad D_i = \\frac{\\mathrm{MTBF}}{\\mathrm{MTBF} + \\mathrm{MTTR}}",
+          "descricao": "λ = 1/MTBF é a taxa de falhas constante (região plana da Curva da Banheira)."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CESGRANRIO & CEBRASPE: Partículas Magnéticas (PM) NÃO podem ser aplicadas em aço inoxidável AUSTENÍTICO (304/316) ou alumínio porque NÃO são ferromagnéticos — nesses casos usa-se Líquido Penetrante (LP)!",
+    "CESGRANRIO: Em rolamentos de esferas (p = 3), REDUZIR a carga P pela metade MULTIPLICA a vida útil L10 por 2³ = 8 vezes!",
+    "CEBRASPE: Segundo a NR-13, a constituição de SPIE (Serviço Próprio de Inspeção de Equipamentos) permite ampliar os prazos máximos entre inspeções de segurança periódicas de caldeiras e vasos de pressão."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Vida Útil de Rolamento de Esferas e Disponibilidade",
+      "enunciado": "Um rolamento rígido de esferas tem capacidade dinâmica C = 40 kN e opera sob carga radial equivalente P = 10 kN a 1.000 rpm. Calcule a vida útil L10 em horas.",
+      "passos": [
+        "1. Para rolamento de esferas, o expoente é p = 3.",
+        "2. L10 (milhões de ciclos) = (C / P)³ = (40 / 10)³ = 4³ = 64 milhões de revoluções.",
+        "3. Converter para horas: L10h = (64 × 10⁶) / (60 × 1000) = 64.000 / 60 ≈ 1.066,7 horas."
+      ],
+      "equacao_chave": "L_{10h} = \\frac{10^6}{60 \\, n} \\left(\\frac{C}{P}\\right)^3 = \\frac{64 \\times 10^6}{60000} \\approx 1067\\ \\mathrm{h}",
+      "resposta_final": "L10h ≈ 1.067 horas."
+    }
+  ]
+}

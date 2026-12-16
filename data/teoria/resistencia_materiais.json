@@ -1,0 +1,96 @@
+{
+  "disciplina_id": "resistencia_materiais",
+  "titulo": "Resistência dos Materiais (Mecânica dos Sólidos)",
+  "bloco": "Bloco I",
+  "visao_geral": "Uma das matérias mais decisivas tanto no Cebraspe quanto na Cesgranrio. Os campeões de cobrança são: Estado Plano de Tensões e Círculo de Mohr, Torção em eixos, Flexão em vigas e Momento de Inércia, Vasos de Pressão de Parede Fina, Flambagem de Euler, Critérios de Escoamento (Tresca e von Mises) e Teorema de Castigliano.",
+  "secoes": [
+    {
+      "titulo": "3.1 Tração, Compressão, Lei de Hooke e Vasos de Pressão de Parede Fina",
+      "conteudo": "Dentro do regime elástico linear, materiais isotrópicos obedecem à Lei de Hooke. O coeficiente de Poisson ν relaciona deformação transversal e longitudinal. Em vasos cilíndricos de parede fina (r/t ≥ 10), a tensão circunferencial (hoop) é o DOBRO da tensão longitudinal — por isso trincas longitudinais são críticas em tubulações pressurizadas.",
+      "equacoes": [
+        {
+          "nome": "Alongamento Axial e Relação entre Constantes Elásticas",
+          "latex": "\\delta = \\frac{P L}{E A} \\quad ; \\quad G = \\frac{E}{2(1 + \\nu)}",
+          "descricao": "Para materiais metálicos usuais, ν ≈ 0,30 e G ≈ 0,385 E."
+        },
+        {
+          "nome": "Vaso Cilíndrico e Esférico de Parede Fina",
+          "latex": "\\sigma_{\\theta} = \\frac{p r}{t} \\quad ; \\quad \\sigma_L = \\frac{p r}{2 t} \\quad ; \\quad \\sigma_{\\mathrm{esf}} = \\frac{p r}{2 t}",
+          "descricao": "p = pressão manométrica interna; r = raio interno; t = espessura da parede."
+        }
+      ]
+    },
+    {
+      "titulo": "3.2 Flexão, Cisalhamento em Vigas e Torção em Eixos",
+      "conteudo": "Na flexão pura, a tensão normal varia linearmente com a distância y à linha neutra, sendo máxima nas fibras externas e nula na linha neutra. Já a tensão de cisalhamento transversal (fórmula de Jourawski) é MÁXIMA na linha neutra (para seção retangular: τ_máx = 1,5 V/A) e nula nas bordas livres. Na torção de eixos circulares, a tensão cisalhante cresce linearmente do centro (zero) até a superfície externa.",
+      "equacoes": [
+        {
+          "nome": "Fórmula da Flexão e Cisalhamento Transversal",
+          "latex": "\\sigma = -\\frac{M y}{I} \\quad ; \\quad \\tau = \\frac{V Q}{I t}",
+          "descricao": "Seção retangular (b×h): I = bh³/12. Seção circular (diâmetro d): I = πd⁴/64."
+        },
+        {
+          "nome": "Torção em Eixos Circulares (Tensão e Ângulo de Torção)",
+          "latex": "\\tau_{\\max} = \\frac{T c}{J} = \\frac{16 T}{\\pi d^3} \\quad ; \\quad \\phi = \\frac{T L}{G J}",
+          "descricao": "Momento polar de inércia de eixo maciço: J = πd⁴/32. Potência transmitida: P = T·ω."
+        }
+      ]
+    },
+    {
+      "titulo": "3.3 Estado Plano de Tensões, Círculo de Mohr e Critérios de Escoamento",
+      "conteudo": "A partir das componentes (σ_x, σ_y, τ_xy), determinam-se as tensões principais (planos com cisalhamento nulo) e a tensão cisalhante máxima no plano (raio do Círculo de Mohr). Para materiais dúcteis sob carregamento estático, o escoamento é previsto por Tresca (mais conservador) ou von Mises (mais preciso para metais dúcteis).",
+      "equacoes": [
+        {
+          "nome": "Tensões Principais e Raio do Círculo de Mohr",
+          "latex": "\\sigma_{1,2} = \\frac{\\sigma_x + \\sigma_y}{2} \\pm \\sqrt{\\left(\\frac{\\sigma_x - \\sigma_y}{2}\\right)^2 + \\tau_{xy}^2}",
+          "descricao": "O raio R corresponde a τ_máx no plano. Em torção pura (σx=σy=0): σ1 = +τ, σ2 = -τ."
+        },
+        {
+          "nome": "Critério de Tresca (Máxima Tensão de Cisalhamento)",
+          "latex": "\\max(|\\sigma_1 - \\sigma_2|, |\\sigma_2 - \\sigma_3|, |\\sigma_3 - \\sigma_1|) \\le S_y",
+          "descricao": "Em cisalhamento puro, Tresca prevê escoamento quando τ = 0,50·Sy."
+        },
+        {
+          "nome": "Critério de von Mises (Máxima Energia de Distorção)",
+          "latex": "\\sigma' = \\sqrt{\\sigma_1^2 - \\sigma_1 \\sigma_2 + \\sigma_2^2} \\le S_y",
+          "descricao": "Em cisalhamento puro, von Mises prevê escoamento quando τ = Sy / √3 ≈ 0,577·Sy."
+        }
+      ]
+    },
+    {
+      "titulo": "3.4 Flambagem de Euler e Métodos de Energia (Castigliano)",
+      "conteudo": "Colunas esbeltas sob compressão falham por instabilidade elástica (flambagem) antes de atingir o escoamento. O Segundo Teorema de Castigliano estabelece que a derivada parcial da energia de deformação elástica U em relação a uma carga P fornece o deslocamento no ponto e na direção dessa carga.",
+      "equacoes": [
+        {
+          "nome": "Carga Crítica de Flambagem de Euler",
+          "latex": "P_{cr} = \\frac{\\pi^2 E I}{(K L)^2}",
+          "descricao": "Fator de comprimento efetivo K: biarticulada K=1; biengastada K=0,5; engastada-livre K=2; engastada-articulada K=0,7."
+        },
+        {
+          "nome": "Energia de Deformação e Teorema de Castigliano",
+          "latex": "\\delta_i = \\frac{\\partial U}{\\partial P_i} \\quad ; \\quad U_{\\mathrm{flex}} = \\int_0^L \\frac{M(x)^2}{2 E I} dx",
+          "descricao": "Se não houver carga no ponto desejado, aplica-se carga fictícia Q e faz-se Q → 0 após derivar."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CESGRANRIO: O critério de Tresca é SEMPRE mais conservador que von Mises (diferença máxima de 15,5% ocorre no cisalhamento puro: 0,50 vs 0,577).",
+    "CEBRASPE: Em estado plano onde σ1 e σ2 têm o MESMO sinal (ex: vaso de pressão σ1=pr/t, σ2=pr/2t, σ3=0), a tensão cisalhante máxima ABSOLUTA é σ1/2 (usando σ3=0!), e NÃO (σ1-σ2)/2!",
+    "CESGRANRIO: Na flambagem de Euler, dobrar o comprimento L reduz a carga crítica para 1/4; engastar ambas as extremidades (K=0,5) QUADRUPLICA a carga crítica em relação à biarticulada.",
+    "CEBRASPE: Materiais com mesmo módulo de elasticidade E (ex: aço carbono 1020 e aço liga 4340) têm praticamente a MESMA rigidez e carga crítica de Euler, apesar de terem limites de escoamento bem diferentes!"
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Torção Pura e Critério de von Mises vs Tresca (Estilo Petrobras 2018)",
+      "enunciado": "Um eixo de aço dúctil com limite de escoamento Sy = 300 MPa está submetido exclusivamente a torção pura com τ_xy = 140 MPa. Verifique se há escoamento segundo Tresca e segundo von Mises.",
+      "passos": [
+        "1. Em torção pura (σx = σy = 0, τxy = 140 MPa), as tensões principais são σ1 = +140 MPa, σ2 = -140 MPa e σ3 = 0.",
+        "2. Tresca: |σ1 - σ2| = |140 - (-140)| = 280 MPa ≤ 300 MPa (NÃO escoa; FS = 300/280 = 1,07).",
+        "3. von Mises: σ' = √(140² - (140)(-140) + (-140)²) = √(3 × 140²) = 140√3 ≈ 242,5 MPa ≤ 300 MPa (NÃO escoa; FS = 300/242,5 = 1,24)."
+      ],
+      "equacao_chave": "\\sigma'_{\\mathrm{VM}} = \\sqrt{3}\\,\\tau = 140\\sqrt{3} \\approx 242{,}5\\ \\mathrm{MPa} < 300\\ \\mathrm{MPa}",
+      "resposta_final": "Não há escoamento em nenhum dos critérios (FS_Tresca = 1,07; FS_vonMises = 1,24)."
+    }
+  ]
+}

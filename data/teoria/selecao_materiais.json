@@ -1,0 +1,36 @@
+{
+  "disciplina_id": "selecao_materiais",
+  "titulo": "Seleção de Materiais Industriais (Metálicos e Não Metálicos)",
+  "bloco": "Bloco III",
+  "visao_geral": "Relaciona propriedades mecânicas, químicas, térmicas e custo com a aplicação em equipamentos de óleo & gás: aços carbono (ASTM A106/A516), aços baixa liga Cr-Mo (fluência e ataque por H2 em alta temperatura — curvas de Nelson), inoxidáveis (austeníticos, ferríticos, martensíticos e duplex), superligas de Ni (Inconel/Monel) e polímeros/compósitos.",
+  "secoes": [
+    {
+      "titulo": "12.1 Principais Famílias de Materiais em Óleo & Gás e Índice de Ashby",
+      "conteudo": "• Aços Carbono (ex: ASTM A516 Gr. 70 para vasos; API 5L para dutos): excelente custo-benefício para T moderadas (-29 °C a ~400 °C). • Aços Liga Cr-Mo (ex: 1,25Cr-0,5Mo / 2,25Cr-1Mo): usados em alta temperatura (acima de 425 °C) por resistência à FLUÊNCIA (creep) e ao ataque por hidrogênio (HTHA). • Aços Inox Austeníticos (304L/316L): excelente tenacidade criogênica (GNL a -162 °C) e soldabilidade, porém suscetíveis a CST por cloretos acima de 60 °C. • Aços Inox Duplex/Superduplex (50% ferrita + 50% austenita): limite de escoamento ~2× maior que austeníticos e altíssima resistência a pites e CST; porém limitados a T < 250–300 °C (fragilização a 475 °C / fase sigma!). • Superligas de Níquel (Inconel 625, Monel 400): serviço extremo corrosivo (H2S/CO2/cloretos) e altíssimas temperaturas (turbinas a gás).",
+      "equacoes": [
+        {
+          "nome": "Índice de Desempenho de Ashby (Barra Tracionada Leve / Viga Rígida Leve)",
+          "latex": "M_{\\mathrm{trac}} = \\frac{\\sigma_y}{\\rho} \\quad ; \\quad M_{\\mathrm{viga}} = \\frac{E^{1/2}}{\\rho}",
+          "descricao": "Maximizar M minimiza a massa do componente para uma dada restrição estrutural."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: Aços inoxidáveis DUPLEX NÃO devem ser usados continuamente acima de ~300 °C devido à fragilização a 475 °C (fase α') e formação de fase sigma (σ) entre 600–900 °C!",
+    "CESGRANRIO: Para serviço criogênico (ex: tanques de GNL a -162 °C), utilizam-se ligas CFC (aço inox austenítico 304L, ligas de alumínio ou aço 9% Ni) pois NÃO sofrem fratura frágil por transição dúctil-frágil."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Seleção de Material por Serviço Industrial",
+      "enunciado": "Qual família de aços é mais indicada para um vaso de pressão operando a 480 °C em atmosfera rica em hidrogênio na refinaria?",
+      "passos": [
+        "1. Aço carbono comum sofre grafitização (> 425 °C) e descarbonetação/ataque por hidrogênio a quente (HTHA).",
+        "2. Aço inox duplex fragiliza acima de 300 °C.",
+        "3. Aços baixa liga Cromo-Molibdênio (ex: ASTM A387 Gr. 11 ou Gr. 22 — Cr-Mo) formam carbonetos estáveis resistentes à fluência e ao HTHA (Curvas de Nelson / API RP 941)."
+      ],
+      "equacao_chave": "",
+      "resposta_final": "Aço baixa liga Cromo-Molibdênio (Cr-Mo)."
+    }
+  ]
+}

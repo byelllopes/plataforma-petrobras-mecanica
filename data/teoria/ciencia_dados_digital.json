@@ -1,0 +1,35 @@
+{
+  "disciplina_id": "ciencia_dados_digital",
+  "titulo": "Ciência de Dados, Estatística, IA e Programação Orientada a Objetos",
+  "bloco": "Bloco III",
+  "visao_geral": "Novidade consolidada nos editais Petrobras 2021/2022 e Transpetro 2023/2026! Cobre os 4 pilares de POO, estatística descritiva e regressão linear (muito cobrada pela Cesgranrio!), aprendizado supervisionado vs não supervisionado, métricas de classificação e sobreajuste (overfitting).",
+  "secoes": [
+    {
+      "titulo": "16.1 Programação Orientada a Objetos (POO) e Estatística / ML",
+      "conteudo": "• 4 Pilares da POO: (1) Abstração (modelar entidades essenciais), (2) Encapsulamento (ocultar estado interno expondo interface controlada), (3) Herança (subclasse reutiliza e especializa atributos/métodos da superclasse) e (4) Polimorfismo (objetos de classes distintas respondem de forma própria à mesma mensagem/método). • Machine Learning: Supervisionado (possui rótulos y → Regressão para valor contínuo; Classificação para categorias) vs Não Supervisionado (sem rótulos → Clusterização/K-Means, redução de dimensionalidade/PCA). • Overfitting (sobreajuste): modelo decora ruído do treino (erro baixo no treino, erro ALTO no teste!). Combate-se com validação cruzada, regularização (L1/L2), mais dados ou redução de complexidade.",
+      "equacoes": [
+        {
+          "nome": "Regressão Linear Simples e Variância Amostral",
+          "latex": "\\hat{y} = \\beta_0 + \\beta_1 x \\quad ; \\quad s^2 = \\frac{1}{n - 1} \\sum_{i=1}^{n} (x_i - \\bar{x})^2",
+          "descricao": "β1 é o incremento em y para cada unidade de aumento em x (caiu na Transpetro 2023!)."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CESGRANRIO (Transpetro 2023!): Em uma equação de regressão y = 2x - 22, o incremento unitário de y por unidade de x é o coeficiente angular (2), e NÃO o intercepto (-22)!",
+    "CEBRASPE: Em datasets desbalanceados (ex: 1% de falhas de bomba), a ACURÁCIA isolada é enganosa — deve-se avaliar Precisão, Recall (Revocação) e F1-Score."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Interpretação de Regressão Linear (Estilo Transpetro 2023)",
+      "enunciado": "Um modelo linear ajusta o consumo energético (kW) de uma estação de bombeamento pela vazão Q (m³/h): P = 0,45·Q + 18. Qual o acréscimo de potência ao elevar Q em 10 m³/h?",
+      "passos": [
+        "1. O coeficiente angular β1 = 0,45 kW/(m³/h) representa a variação de P por unidade de Q.",
+        "2. Para ΔQ = +10 m³/h: ΔP = 0,45 × 10 = +4,5 kW (o intercepto 18 kW cancela na diferença!)."
+      ],
+      "equacao_chave": "\\Delta P = \\beta_1 \\, \\Delta Q = 0{,}45 \\cdot 10 = 4{,}5\\ \\mathrm{kW}",
+      "resposta_final": "Acréscimo de 4,5 kW."
+    }
+  ]
+}

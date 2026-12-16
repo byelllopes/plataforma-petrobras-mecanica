@@ -1,0 +1,1610 @@
+{
+  "meta": {
+    "titulo": "Edital Verticalizado — Engenheiro(a) de Equipamentos Júnior – Mecânica",
+    "orgao": "Petróleo Brasileiro S.A. (Petrobras)",
+    "cargo": "Profissional Petrobras de Nível Superior Júnior – Ênfase 14: Engenharia de Equipamentos – Mecânica",
+    "edital_referencia": "Edital nº 1 – PETROBRAS/PSP RH 2021.1 (último edital de Nível Superior)",
+    "banca_referencia": "Cebraspe",
+    "bancas_historicas": [
+      "Cebraspe",
+      "Cesgranrio"
+    ],
+    "url_edital_oficial": "https://cdn.cebraspe.org.br/concursos/PETROBRAS_21_NS/arquivos/ED_1_PETROBRAS_PSP1_2021_ABERTURA.PDF",
+    "estrutura_prova_cebraspe": {
+      "conhecimentos_basicos_itens": 50,
+      "conhecimentos_especificos_itens": 70,
+      "formato": "Certo ou Errado (1 errada anula 1 certa)"
+    },
+    "estrutura_prova_cesgranrio": {
+      "conhecimentos_basicos_questoes": 20,
+      "conhecimentos_especificos_questoes": 50,
+      "formato": "Múltipla Escolha (A–E)"
+    }
+  },
+  "conhecimentos_basicos": [
+    {
+      "id": "portugues",
+      "nome": "Língua Portuguesa",
+      "bloco": "Conhecimentos Básicos",
+      "peso_estrategico": "Alto",
+      "palavras_chave": [
+        "texto",
+        "coesão",
+        "coerência",
+        "crase",
+        "regência",
+        "concordância",
+        "pontuação",
+        "oração",
+        "período",
+        "verbo",
+        "pronome",
+        "conjunção",
+        "interpretação",
+        "reescrita",
+        "ortografia",
+        "sintaxe",
+        "semântica"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Português para Transpetro - MiniCurso de questões Cesgranrio",
+          "canal": "Professora Adriana Figueiredo",
+          "duracao_seg": 11347,
+          "url": "https://www.youtube.com/watch?v=Yp599mBo9pU",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Petrobras 2026 Exam: Portuguese from Zero - Cesgranrio's Preferred Topics",
+          "canal": "Nova Concursos",
+          "duracao_seg": 3631,
+          "url": "https://www.youtube.com/watch?v=dXjdk8azK9Q",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Português CESGRANRIO: 6 Macetes para Acertar Questões",
+          "canal": "Prof. Álvaro Ferreira",
+          "duracao_seg": 6878,
+          "url": "https://www.youtube.com/watch?v=8lUB4FebZgo",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "pt_1",
+          "codigo": "1",
+          "titulo": "Compreensão e interpretação de textos de gêneros variados"
+        },
+        {
+          "id": "pt_2",
+          "codigo": "2",
+          "titulo": "Reconhecimento de tipos e gêneros textuais"
+        },
+        {
+          "id": "pt_3",
+          "codigo": "3",
+          "titulo": "Domínio da ortografia oficial"
+        },
+        {
+          "id": "pt_4_1",
+          "codigo": "4.1",
+          "titulo": "Mecanismos de coesão textual: referenciação, substituição, repetição e conectores"
+        },
+        {
+          "id": "pt_4_2",
+          "codigo": "4.2",
+          "titulo": "Emprego de tempos e modos verbais"
+        },
+        {
+          "id": "pt_5_1",
+          "codigo": "5.1",
+          "titulo": "Emprego das classes de palavras"
+        },
+        {
+          "id": "pt_5_2",
+          "codigo": "5.2",
+          "titulo": "Relações de coordenação entre orações e entre termos da oração"
+        },
+        {
+          "id": "pt_5_3",
+          "codigo": "5.3",
+          "titulo": "Relações de subordinação entre orações e entre termos da oração"
+        },
+        {
+          "id": "pt_5_4",
+          "codigo": "5.4",
+          "titulo": "Emprego dos sinais de pontuação"
+        },
+        {
+          "id": "pt_5_5",
+          "codigo": "5.5",
+          "titulo": "Concordância verbal e nominal"
+        },
+        {
+          "id": "pt_5_6",
+          "codigo": "5.6",
+          "titulo": "Regência verbal e nominal"
+        },
+        {
+          "id": "pt_5_7",
+          "codigo": "5.7",
+          "titulo": "Emprego do sinal indicativo de crase"
+        },
+        {
+          "id": "pt_5_8",
+          "codigo": "5.8",
+          "titulo": "Colocação dos pronomes átonos"
+        },
+        {
+          "id": "pt_6_1",
+          "codigo": "6.1",
+          "titulo": "Reescrita de frases e parágrafos: significação das palavras"
+        },
+        {
+          "id": "pt_6_2",
+          "codigo": "6.2",
+          "titulo": "Substituição de palavras ou de trechos de texto"
+        },
+        {
+          "id": "pt_6_3",
+          "codigo": "6.3",
+          "titulo": "Reorganização da estrutura de orações e de períodos do texto"
+        },
+        {
+          "id": "pt_6_4",
+          "codigo": "6.4",
+          "titulo": "Reescrita de textos de diferentes gêneros e níveis de formalidade"
+        }
+      ]
+    },
+    {
+      "id": "ingles",
+      "nome": "Língua Inglesa",
+      "bloco": "Conhecimentos Básicos",
+      "peso_estrategico": "Médio",
+      "palavras_chave": [
+        "the",
+        "and",
+        "that",
+        "with",
+        "from",
+        "according",
+        "text",
+        "paragraph",
+        "meaning",
+        "word",
+        "refers to",
+        "english",
+        "oil",
+        "energy",
+        "industry"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Inglês para CESGRANRIO - Do zero até a aprovação - Concursos Petrobras e Transpetro | CPWS",
+          "canal": "CPWS - Concursos Petrobras e Transpetro",
+          "duracao_seg": 9016,
+          "url": "https://www.youtube.com/watch?v=4ErusGCMclc",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Transpetro Exam - English Language | Cesgranrio Board Questions",
+          "canal": "Curso MS - Concursos na Saúde",
+          "duracao_seg": 3558,
+          "url": "https://www.youtube.com/watch?v=zmjVizc-PHg",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Inglês do Zero para o Concurso Petrobras - Melhor que Black Friday",
+          "canal": "Estratégia Concursos",
+          "duracao_seg": 11429,
+          "url": "https://www.youtube.com/watch?v=H4_m2ge6Efc",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "ing_1",
+          "codigo": "1",
+          "titulo": "Compreensão de textos escritos em língua inglesa (técnicos e gerais)"
+        },
+        {
+          "id": "ing_2",
+          "codigo": "2",
+          "titulo": "Itens gramaticais relevantes para o entendimento dos sentidos dos textos"
+        }
+      ]
+    }
+  ],
+  "conhecimentos_especificos": [
+    {
+      "id": "termodinamica",
+      "nome": "Termodinâmica",
+      "bloco": "Bloco I",
+      "peso_estrategico": "Muito Alto",
+      "palavras_chave": [
+        "termodinâm",
+        "entalpia",
+        "entropia",
+        "exergia",
+        "disponibilidade",
+        "irreversibil",
+        "primeira lei",
+        "segunda lei",
+        "carnot",
+        "gás ideal",
+        "gases perfeitos",
+        "isobáric",
+        "isotérmic",
+        "isentrópic",
+        "adiabátic",
+        "politrópic",
+        "clausius",
+        "maxwell",
+        "volume de controle",
+        "energia interna",
+        "calor específico",
+        "título do vapor",
+        "vapor saturado"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Eng. Mecânica e Eng. de Processamento - Termodinâmica (Aula 1) - CPWS - Petrobras e Transpetro",
+          "canal": "CPWS - Concursos Petrobras e Transpetro",
+          "duracao_seg": 9463,
+          "url": "https://www.youtube.com/watch?v=_7i5BwreuYM",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Estado Termodinâmico 1ª e 2ª Lei, Como é Cobrado na PETROBRAS - Engenharia Mecânica",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 4225,
+          "url": "https://www.youtube.com/watch?v=4f-Wi0DJGIM",
+          "tipo": "video"
+        },
+        {
+          "titulo": "ÊNFASE 2: DUTOS E TERMINAIS - 16 Termodinâmica Básica - Concurso TRANSPETRO",
+          "canal": "Astra Educa Concursos",
+          "duracao_seg": 386,
+          "url": "https://www.youtube.com/watch?v=3tdcz5xNAq8",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "termo_1_1",
+          "codigo": "1.1",
+          "titulo": "Estado termodinâmico e propriedades termodinâmicas"
+        },
+        {
+          "id": "termo_1_2",
+          "codigo": "1.2",
+          "titulo": "Primeira lei e a conservação de energia"
+        },
+        {
+          "id": "termo_1_3",
+          "codigo": "1.3",
+          "titulo": "Disponibilidade e irreversibilidade (Exergia)"
+        },
+        {
+          "id": "termo_1_4",
+          "codigo": "1.4",
+          "titulo": "Segunda lei aplicada a ciclos e processos"
+        },
+        {
+          "id": "termo_1_5",
+          "codigo": "1.5",
+          "titulo": "Gases perfeitos (ideais) e equações de estado"
+        },
+        {
+          "id": "termo_1_6",
+          "codigo": "1.6",
+          "titulo": "Ciclos teóricos de geração de potência e refrigeração"
+        },
+        {
+          "id": "termo_1_7",
+          "codigo": "1.7",
+          "titulo": "Relações termodinâmicas (Relações de Maxwell, Clapeyron, Joule-Thomson)"
+        }
+      ]
+    },
+    {
+      "id": "mecanica_fluidos",
+      "nome": "Mecânica dos Fluidos",
+      "bloco": "Bloco I",
+      "peso_estrategico": "Muito Alto",
+      "palavras_chave": [
+        "fluido",
+        "viscosidade",
+        "hidrostát",
+        "empuxo",
+        "manômetr",
+        "bernoulli",
+        "reynolds",
+        "camada limite",
+        "perda de carga",
+        "darcy",
+        "weisbach",
+        "moody",
+        "tubulação",
+        "escoamento",
+        "laminar",
+        "turbulento",
+        "arrasto",
+        "sustentação",
+        "mach",
+        "compressível",
+        "bocal",
+        "venturi",
+        "pitot",
+        "buckingham",
+        "adimensional",
+        "semelhança",
+        "navier-stokes",
+        "vazão"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "🔩⚙⚓Engenharia Mecânica (CAERD/2013 - Questão sobre Mecânica dos Fluidos)📙🖋",
+          "canal": "Mundo da Mecânica Concursos",
+          "duracao_seg": 590,
+          "url": "https://www.youtube.com/watch?v=tRvXrxfYkNU",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Técnico em Mecânica (Eletronuclear/2010 - Questão sobre Diagrama de Moody)",
+          "canal": "Mundo da Mecânica Concursos",
+          "duracao_seg": 321,
+          "url": "https://www.youtube.com/watch?v=8REOAzV6JXI",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Mecânica dos Fluidos | Equação de Bernoulli | Exercício#1",
+          "canal": "Hey, Passei!",
+          "duracao_seg": 880,
+          "url": "https://www.youtube.com/watch?v=LPFKXi4zU8o",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "flu_2_1",
+          "codigo": "2.1",
+          "titulo": "Propriedades e natureza dos fluidos"
+        },
+        {
+          "id": "flu_2_2",
+          "codigo": "2.2",
+          "titulo": "Hidrostática (manometria, superfícies submersas e empuxo)"
+        },
+        {
+          "id": "flu_2_3",
+          "codigo": "2.3",
+          "titulo": "Equações constitutivas da dinâmica dos fluidos com aplicações (Continuidade, Bernoulli, Quantidade de Movimento)"
+        },
+        {
+          "id": "flu_2_4",
+          "codigo": "2.4",
+          "titulo": "Análise dimensional e relações de semelhança (Teorema Pi de Buckingham)"
+        },
+        {
+          "id": "flu_2_5",
+          "codigo": "2.5",
+          "titulo": "Escoamento em tubulações (perda de carga distribuída/localizada, diagrama de Moody)"
+        },
+        {
+          "id": "flu_2_6",
+          "codigo": "2.6",
+          "titulo": "Fluidodinâmica: força de arrasto e força de sustentação"
+        },
+        {
+          "id": "flu_2_7",
+          "codigo": "2.7",
+          "titulo": "Noções de escoamento compressível em bocais (número de Mach, onda de choque)"
+        }
+      ]
+    },
+    {
+      "id": "resistencia_materiais",
+      "nome": "Resistência dos Materiais",
+      "bloco": "Bloco I",
+      "peso_estrategico": "Muito Alto",
+      "palavras_chave": [
+        "tensão",
+        "deformação",
+        "hooke",
+        "módulo de elasticidade",
+        "poisson",
+        "cisalhamento",
+        "momento fletor",
+        "força cortante",
+        "viga",
+        "torção",
+        "momento torsor",
+        "círculo de mohr",
+        "estado plano",
+        "flexão",
+        "tresca",
+        "von mises",
+        "critério de escoamento",
+        "castigliano",
+        "flambagem",
+        "euler",
+        "inércia",
+        "linha elástica",
+        "vaso de pressão",
+        "parede fina",
+        "tração",
+        "compressão"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "As questões que mais caem na PETROBRAS - RESISTÊNCIA DOS MATERIAIS",
+          "canal": "Petro Concursos",
+          "duracao_seg": 757,
+          "url": "https://www.youtube.com/watch?v=W5ucKfo-r9Y",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Tensão e Deformação - Resistência dos Materiais no Concurso Petrobras",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 2001,
+          "url": "https://www.youtube.com/watch?v=nw1JXNj5nMQ",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Concurso Transpetro 2026 – Engenharia Mecânica | Resistência dos materiais: torção, flexão e Mohr",
+          "canal": "Prova Explicada",
+          "duracao_seg": 553,
+          "url": "https://www.youtube.com/watch?v=0nSlcaoKyrk",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "resmat_3_1",
+          "codigo": "3.1",
+          "titulo": "Tração e compressão entre os limites elásticos"
+        },
+        {
+          "id": "resmat_3_2",
+          "codigo": "3.2",
+          "titulo": "Força cortante e momento fletor (diagramas)"
+        },
+        {
+          "id": "resmat_3_3",
+          "codigo": "3.3",
+          "titulo": "Análise das tensões e deformações"
+        },
+        {
+          "id": "resmat_3_4",
+          "codigo": "3.4",
+          "titulo": "Transformação de tensão (Círculo de Mohr)"
+        },
+        {
+          "id": "resmat_3_5",
+          "codigo": "3.5",
+          "titulo": "Estado plano de tensões e de deformações"
+        },
+        {
+          "id": "resmat_3_6",
+          "codigo": "3.6",
+          "titulo": "Tensões e deformações em vigas carregadas transversalmente"
+        },
+        {
+          "id": "resmat_3_7",
+          "codigo": "3.7",
+          "titulo": "Torção e momento torsor em eixos"
+        },
+        {
+          "id": "resmat_3_8",
+          "codigo": "3.8",
+          "titulo": "Flexão; flexão, tração e torção combinadas"
+        },
+        {
+          "id": "resmat_3_9",
+          "codigo": "3.9",
+          "titulo": "Critérios de escoamento (Tresca / máxima tensão de cisalhamento e von Mises / máxima energia de distorção)"
+        },
+        {
+          "id": "resmat_3_10",
+          "codigo": "3.10",
+          "titulo": "Métodos de Energia (energia de deformação, Teorema de Castigliano)"
+        }
+      ]
+    },
+    {
+      "id": "dinamica_mecanismos",
+      "nome": "Fundamentos da Dinâmica e Mecanismos",
+      "bloco": "Bloco I",
+      "peso_estrategico": "Alto",
+      "palavras_chave": [
+        "cinemática",
+        "dinâmica",
+        "partícula",
+        "corpo rígido",
+        "rotação sem deslizamento",
+        "d'alembert",
+        "giroscópic",
+        "mecanismo",
+        "engrenagem",
+        "trem de engrenagens",
+        "aceleração de coriolis",
+        "momento angular",
+        "momento de inércia de massa",
+        "quatro barras",
+        "velocidade angular",
+        "torque",
+        "centro instantâneo"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Rotation of Rigid Bodies: Introduction | Physics 1 for Higher Education",
+          "canal": "Matemateca - Ester Velasquez",
+          "duracao_seg": 1764,
+          "url": "https://www.youtube.com/watch?v=rvUN3s--HhA",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Descubra o SEGREDO por trás da MECÂNICA CLÁSSICA",
+          "canal": "Engenharia Detalhada",
+          "duracao_seg": 642,
+          "url": "https://www.youtube.com/watch?v=i_cy79N_NJY",
+          "tipo": "video"
+        },
+        {
+          "titulo": "⚙️ ANSYS Tutorial | Rigid Dynamics | Intermeshing Gears, Revolute Joints & Joint Load Actuator",
+          "canal": "CAE with Armin Hashemi",
+          "duracao_seg": 819,
+          "url": "https://www.youtube.com/watch?v=KUmflKTS1ek",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "din_4_1",
+          "codigo": "4.1",
+          "titulo": "Dinâmica das Partículas, Sistemas de Partículas e Dinâmica do Corpo Rígido"
+        },
+        {
+          "id": "din_4_2",
+          "codigo": "4.2",
+          "titulo": "Rotação sem deslizamento"
+        },
+        {
+          "id": "din_4_3",
+          "codigo": "4.3",
+          "titulo": "Modelagem e Simulação da Dinâmica de Mecanismos Planos"
+        },
+        {
+          "id": "din_4_4",
+          "codigo": "4.4",
+          "titulo": "Princípio de D'Alembert"
+        },
+        {
+          "id": "din_4_5",
+          "codigo": "4.5",
+          "titulo": "Efeito giroscópico e determinação de esforços dinâmicos em mecanismos"
+        },
+        {
+          "id": "din_4_6",
+          "codigo": "4.6",
+          "titulo": "Cinemática de mecanismos de barras e de engrenagens"
+        }
+      ]
+    },
+    {
+      "id": "metalurgia_materiais",
+      "nome": "Metalurgia e Materiais",
+      "bloco": "Bloco II",
+      "peso_estrategico": "Muito Alto",
+      "palavras_chave": [
+        "metalurgia",
+        "cristalina",
+        "ccc",
+        "cfc",
+        "hc",
+        "discordância",
+        "dureza",
+        "brinell",
+        "rockwell",
+        "vickers",
+        "charpy",
+        "tenacidade",
+        "impacto",
+        "ferro-carbono",
+        "austenita",
+        "ferrita",
+        "cementita",
+        "perlita",
+        "martensita",
+        "bainita",
+        "têmpera",
+        "revenimento",
+        "recozimento",
+        "normalização",
+        "cementação",
+        "nitretação",
+        "encruamento",
+        "diagrama ttt",
+        "eutetoide",
+        "eutético",
+        "aço inoxidável",
+        "ferro fundido",
+        "fratura",
+        "fluência",
+        "fadiga"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Equip. Insp. Eng. - Metallurgy II: Iron-Carbon Diagram | CPWS Petrobras and Transpetro Competitiv...",
+          "canal": "CPWS - Concursos Petrobras e Transpetro",
+          "duracao_seg": 6610,
+          "url": "https://www.youtube.com/watch?v=PEWfWPAQUxE",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Revisão Completa Engenharia Mecânica Cesgranrio: Petrobras e Transpetro (O Que Mais Cai)",
+          "canal": "Omega Ensino e educação",
+          "duracao_seg": 640,
+          "url": "https://www.youtube.com/watch?v=-ZE2V9E8I7s",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Tratamento Termoquímico (Tratamentos Térmicos) no Concurso Petrobras | Metalurgia",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 981,
+          "url": "https://www.youtube.com/watch?v=BZu8XIT5zgc",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "met_1_1",
+          "codigo": "1.1",
+          "titulo": "Estrutura cristalina dos metais"
+        },
+        {
+          "id": "met_1_2",
+          "codigo": "1.2",
+          "titulo": "Propriedades mecânicas dos materiais"
+        },
+        {
+          "id": "met_1_3",
+          "codigo": "1.3",
+          "titulo": "Ensaios mecânicos (tração, dureza, impacto e tenacidade)"
+        },
+        {
+          "id": "met_1_4",
+          "codigo": "1.4",
+          "titulo": "Transformações de fase"
+        },
+        {
+          "id": "met_1_5",
+          "codigo": "1.5",
+          "titulo": "Diagramas de equilíbrio"
+        },
+        {
+          "id": "met_1_6",
+          "codigo": "1.6",
+          "titulo": "Diagrama ferro-carbono"
+        },
+        {
+          "id": "met_1_7",
+          "codigo": "1.7",
+          "titulo": "Tratamentos térmicos e termoquímicos"
+        },
+        {
+          "id": "met_1_8",
+          "codigo": "1.8",
+          "titulo": "Mecanismos para aumento da resistência mecânica dos metais"
+        }
+      ]
+    },
+    {
+      "id": "vibracoes_mecanicas",
+      "nome": "Vibrações Mecânicas e Rotodinâmica",
+      "bloco": "Bloco II",
+      "peso_estrategico": "Alto",
+      "palavras_chave": [
+        "vibração",
+        "vibrações",
+        "amortecimento",
+        "ressonância",
+        "frequência natural",
+        "excitação harmônica",
+        "transmissibilidade",
+        "diagrama de bode",
+        "frf",
+        "função de resposta em frequência",
+        "rotodinâmica",
+        "velocidade crítica",
+        "desbalanceamento",
+        "autovalor",
+        "autovetor",
+        "modos de vibrar",
+        "graus de liberdade",
+        "decremento logarítmico",
+        "isolamento de vibração",
+        "absorvedor dinâmico"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Concurso Transpetro 2026 – Engenharia Mecânica | Vibrações, frequência natural e amortecimento",
+          "canal": "Prova Explicada",
+          "duracao_seg": 595,
+          "url": "https://www.youtube.com/watch?v=OalxB_OU-fE",
+          "tipo": "video"
+        },
+        {
+          "titulo": "AULA 6 - VIBRAÇÕS MECÂNICAS E ACÚSTICAS",
+          "canal": "Engenharia Mecânica Híbrido - Unicesumar",
+          "duracao_seg": 5572,
+          "url": "https://www.youtube.com/watch?v=2w-fJQENlHk",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Curso de Python - Aula 40 - Vibrações Mecânicas: Simulando Ressonância e Amortecimento",
+          "canal": "Programação que Faltava",
+          "duracao_seg": 1481,
+          "url": "https://www.youtube.com/watch?v=OgEc68uTI8s",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "vib_2_1",
+          "codigo": "2.1",
+          "titulo": "Sistemas não amortecidos: vibração livre e resposta à excitação harmônica"
+        },
+        {
+          "id": "vib_2_2",
+          "codigo": "2.2",
+          "titulo": "Sistemas amortecidos: vibração livre, excitação harmônica, equilíbrio dinâmico e ressonância"
+        },
+        {
+          "id": "vib_2_3",
+          "codigo": "2.3",
+          "titulo": "Análise gráfica: Função de Resposta em Frequência (FRF) e diagrama de Bode"
+        },
+        {
+          "id": "vib_2_4",
+          "codigo": "2.4",
+          "titulo": "Noções de rotodinâmica: desbalanceamento e velocidade crítica"
+        },
+        {
+          "id": "vib_2_5",
+          "codigo": "2.5",
+          "titulo": "Sistemas de mais de um grau de liberdade: autovalores, autovetores, modos e frequências naturais"
+        }
+      ]
+    },
+    {
+      "id": "maquinas_fluxo",
+      "nome": "Máquinas de Fluxo",
+      "bloco": "Bloco II",
+      "peso_estrategico": "Muito Alto",
+      "palavras_chave": [
+        "bomba",
+        "centrífuga",
+        "cavitação",
+        "npsh",
+        "altura manométrica",
+        "curva característica",
+        "compressor",
+        "alternativo",
+        "axial",
+        "surge",
+        "stonewall",
+        "turbina a vapor",
+        "turbina a gás",
+        "impelidor",
+        "rotor",
+        "voluta",
+        "rendimento isentrópico",
+        "rendimento volumétrico",
+        "espaço morto",
+        "associação de bombas",
+        "leis de afinidade"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Bombas CENTRÍFUGAS - AULA de revisão Concurso Petrobras 2023",
+          "canal": "Riser",
+          "duracao_seg": 944,
+          "url": "https://www.youtube.com/watch?v=1qNmWJ8MOYQ",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Centrifugal Pumps - Basics Concepts",
+          "canal": "Bombas Centrífugas e Cia",
+          "duracao_seg": 1649,
+          "url": "https://www.youtube.com/watch?v=_oA4I0kKdHM",
+          "tipo": "video"
+        },
+        {
+          "titulo": "#18 BOMBAS DE ACOPLAMENTO MAGNÉTICO [ Escola de Bombas e Equipamentos Industriais]",
+          "canal": "Engenharia e Cia Educacional",
+          "duracao_seg": 3601,
+          "url": "https://www.youtube.com/watch?v=XmxzCUXqrjM",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "mf_3_1",
+          "codigo": "3.1",
+          "titulo": "Princípios de funcionamento, operação e aspectos construtivos: bombas centrífugas, compressores (alternativos, centrífugos e axiais), turbinas a vapor e a gás"
+        },
+        {
+          "id": "mf_3_2",
+          "codigo": "3.2",
+          "titulo": "Aspectos termodinâmicos associados aos processos desenvolvidos por máquinas de fluxo"
+        },
+        {
+          "id": "mf_3_3",
+          "codigo": "3.3",
+          "titulo": "Influência das condições de serviço sobre o desempenho e cálculo de potência de operação"
+        }
+      ]
+    },
+    {
+      "id": "ciclos_potencia_refrigeracao",
+      "nome": "Ciclos de Geração de Potência e Refrigeração",
+      "bloco": "Bloco II",
+      "peso_estrategico": "Alto",
+      "palavras_chave": [
+        "rankine",
+        "brayton",
+        "reaquecimento",
+        "regeneração",
+        "superaquecimento",
+        "caldeira",
+        "condensador",
+        "cogeração",
+        "ciclo combinado",
+        "refrigeração",
+        "compressão de vapor",
+        "absorção de amônia",
+        "cop",
+        "coeficiente de eficácia",
+        "evaporador",
+        "válvula de expansão",
+        "fluido refrigerante",
+        "torre de resfriamento",
+        "desaerador",
+        "economizador"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Rankine Cycle | Thermodynamics",
+          "canal": "Exercícios Resolvidos Exatas",
+          "duracao_seg": 1273,
+          "url": "https://www.youtube.com/watch?v=HIbAp5jDnjU",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Refrigeration Cycle | Thermodynamics",
+          "canal": "Exercícios Resolvidos Exatas",
+          "duracao_seg": 1111,
+          "url": "https://www.youtube.com/watch?v=e7UmUwuEZRc",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Vapor Compression Refrigeration Cycle | Thermodynamics",
+          "canal": "Tópicos em Engenharia por Tarcio Manfrim",
+          "duracao_seg": 811,
+          "url": "https://www.youtube.com/watch?v=bfneI4cU6kE",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "cic_4_1",
+          "codigo": "4.1",
+          "titulo": "Conceitos práticos relativos aos ciclos de Rankine e Brayton"
+        },
+        {
+          "id": "cic_4_2",
+          "codigo": "4.2",
+          "titulo": "Balanço energético e cálculo de eficiência do ciclo"
+        },
+        {
+          "id": "cic_4_3",
+          "codigo": "4.3",
+          "titulo": "Principais fatores da perda de eficiência"
+        },
+        {
+          "id": "cic_4_4",
+          "codigo": "4.4",
+          "titulo": "Equipamentos auxiliares para implementação desses ciclos"
+        },
+        {
+          "id": "cic_4_5",
+          "codigo": "4.5",
+          "titulo": "Ciclos de Refrigeração Industriais"
+        },
+        {
+          "id": "cic_4_6",
+          "codigo": "4.6",
+          "titulo": "Ciclos por compressão de vapor e por absorção de amônia: balanço energético e COP"
+        },
+        {
+          "id": "cic_4_7",
+          "codigo": "4.7",
+          "titulo": "Ciclos Combinados e Cogeração"
+        }
+      ]
+    },
+    {
+      "id": "transmissao_calor",
+      "nome": "Transmissão do Calor",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Muito Alto",
+      "palavras_chave": [
+        "transferência de calor",
+        "transmissão de calor",
+        "condução",
+        "fourier",
+        "convecção",
+        "newton",
+        "radiação",
+        "stefan-boltzmann",
+        "emissividade",
+        "corpo negro",
+        "trocador de calor",
+        "lmtd",
+        "dtlm",
+        "nut",
+        "efetividade",
+        "aleta",
+        "nusselt",
+        "prandtl",
+        "biot",
+        "grashof",
+        "resistência térmica",
+        "isolamento térmico",
+        "casco e tubo",
+        "incrustação",
+        "fouling"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Como Transmissão de Calor Vai Cair na Sua Prova de Engenharia Mecânica do Concurso Petrobras?",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 4067,
+          "url": "https://www.youtube.com/watch?v=xAIIg66dyXM",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Aula 01 - Introdução e Tipos de trocadores de calor",
+          "canal": "Prof. Alexandre Bittencourt de Sá",
+          "duracao_seg": 1568,
+          "url": "https://www.youtube.com/watch?v=TYuC-Mb5dwA",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Transpetro 2026 — Class 37: Mechanical Eng. II: fluids and heat",
+          "canal": "ConcursoMaster",
+          "duracao_seg": 683,
+          "url": "https://www.youtube.com/watch?v=lnTHDeEVJw4",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "tc_1_1",
+          "codigo": "1.1",
+          "titulo": "Fundamentos e mecanismos de transferência de calor"
+        },
+        {
+          "id": "tc_1_2",
+          "codigo": "1.2",
+          "titulo": "Processos de condução, convecção e radiação térmica"
+        },
+        {
+          "id": "tc_1_3",
+          "codigo": "1.3",
+          "titulo": "Princípios de operação e dimensionamento básico de trocadores de calor"
+        }
+      ]
+    },
+    {
+      "id": "motores_combustao_interna",
+      "nome": "Motores de Combustão Interna",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Médio",
+      "palavras_chave": [
+        "motor de combustão",
+        "ciclo otto",
+        "ciclo diesel",
+        "taxa de compressão",
+        "razão de corte",
+        "2 tempos",
+        "4 tempos",
+        "ignição por centelha",
+        "ignição por compressão",
+        "detonação",
+        "octanagem",
+        "cetanagem",
+        "pressão média efetiva",
+        "cilindrada",
+        "consumo específico"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Ciclo Otto e Diesel no Concurso Petrobras | Mecânica",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 3137,
+          "url": "https://www.youtube.com/watch?v=kCu7rwLAT0Y",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Motor de 2 e 4 Tempos no Concurso Petrobras | Máquinas Mecânicas",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 3934,
+          "url": "https://www.youtube.com/watch?v=s50WTpd6_3I",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Concurso Transpetro 2026 – Engenharia Mecânica | Motores: cilindrada, compressão e Otto × Diesel",
+          "canal": "Prova Explicada",
+          "duracao_seg": 525,
+          "url": "https://www.youtube.com/watch?v=HfDJ25f5DC0",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "mci_2_1",
+          "codigo": "2.1",
+          "titulo": "Ciclos padrão a ar Otto e Diesel"
+        },
+        {
+          "id": "mci_2_2",
+          "codigo": "2.2",
+          "titulo": "Motores 2 e 4 tempos: aspectos conceptivos e construtivos"
+        }
+      ]
+    },
+    {
+      "id": "corrosao",
+      "nome": "Corrosão e Proteção Anticorrosiva",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Alto",
+      "palavras_chave": [
+        "corrosão",
+        "galvânica",
+        "pite",
+        "fresta",
+        "intergranular",
+        "sob tensão",
+        "eletroquímica",
+        "proteção catódica",
+        "anodo de sacrifício",
+        "corrente impressa",
+        "passivação",
+        "revestimento",
+        "pintura industrial",
+        "inibidor",
+        "h2s",
+        "fragilização por hidrogênio",
+        "sulfetação",
+        "oxidação"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Corrosão no Concurso Petrobras | Mecanismos de Deterioração",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 1391,
+          "url": "https://www.youtube.com/watch?v=8CaXlypDOHA",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Aula Especial de Engenharia Química - Corrosão - Prof. Jordana Abreu",
+          "canal": "Estratégia Concursos",
+          "duracao_seg": 13446,
+          "url": "https://www.youtube.com/watch?v=6-eiEcvrOfU",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Corrosão | Gabarito Comentado | Maratona Transpetro  | 01",
+          "canal": "Explica Professor!",
+          "duracao_seg": 997,
+          "url": "https://www.youtube.com/watch?v=kE9xjBlvsZs",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "cor_3_1",
+          "codigo": "3.1",
+          "titulo": "Corrosão eletroquímica e corrosão em temperaturas elevadas"
+        },
+        {
+          "id": "cor_3_2",
+          "codigo": "3.2",
+          "titulo": "Métodos de proteção anticorrosiva (catódica, revestimentos, inibidores)"
+        }
+      ]
+    },
+    {
+      "id": "selecao_materiais",
+      "nome": "Seleção de Materiais",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Médio",
+      "palavras_chave": [
+        "seleção de materiais",
+        "aço carbono",
+        "aço liga",
+        "inoxidável austenítico",
+        "duplex",
+        "superliga",
+        "inconel",
+        "monel",
+        "titânio",
+        "polímero",
+        "elastômero",
+        "compósito",
+        "cerâmica",
+        "custo-benefício",
+        "ashby",
+        "criogênic",
+        "alta temperatura"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Engenharia Metalúrgica (Marinha/2005 - Questão sobre Tipos de aços inoxidáveis)",
+          "canal": "Mundo da Mecânica Concursos",
+          "duracao_seg": 409,
+          "url": "https://www.youtube.com/watch?v=6ibgCavQOLw",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Introdução à Classificação e Seleção dos Aços | Aula 51",
+          "canal": "Explica Professor!",
+          "duracao_seg": 926,
+          "url": "https://www.youtube.com/watch?v=K2io5vAA42Q",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Corrosion in Stainless Steels | Sensitization | Intergranular Corrosion | Lesson 70",
+          "canal": "Explica Professor!",
+          "duracao_seg": 1065,
+          "url": "https://www.youtube.com/watch?v=fdHtnMuVZr4",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "sel_4_1",
+          "codigo": "4.1",
+          "titulo": "Fatores gerais de influência na seleção de materiais"
+        },
+        {
+          "id": "sel_4_2",
+          "codigo": "4.2",
+          "titulo": "Principais materiais metálicos e não metálicos de uso industrial: indicações e contraindicações"
+        }
+      ]
+    },
+    {
+      "id": "soldagem",
+      "nome": "Soldagem e Oxicorte",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Muito Alto",
+      "palavras_chave": [
+        "soldagem",
+        "solda",
+        "zta",
+        "zona termicamente afetada",
+        "eletrodo revestido",
+        "smaw",
+        "tig",
+        "gtaw",
+        "mig",
+        "mag",
+        "gmaw",
+        "arco submerso",
+        "saw",
+        "unionmelt",
+        "oxicorte",
+        "pré-aquecimento",
+        "pós-aquecimento",
+        "pwht",
+        "trinca a frio",
+        "trinca a quente",
+        "decoesão lamelar",
+        "carbono equivalente",
+        "consumível",
+        "escoamento de escória",
+        "diluição"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Engenharia Mecânica - Soldagem (Aula 1) - CPWS Concursos - Petrobras e Transpetro",
+          "canal": "CPWS - Concursos Petrobras e Transpetro",
+          "duracao_seg": 6692,
+          "url": "https://www.youtube.com/watch?v=jnvkK3OKvD8",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Welding (Class 3) - Mechanical Maintenance, Boilermaking and Inspection - CPWS | Petrobras and Tr...",
+          "canal": "CPWS - Concursos Petrobras e Transpetro",
+          "duracao_seg": 6611,
+          "url": "https://www.youtube.com/watch?v=-Vkziod7dwU",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Soldagem: Processos de Soldagem no Concurso Petrobras",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 1895,
+          "url": "https://www.youtube.com/watch?v=LE2jZvc3BtI",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "sol_5_1",
+          "codigo": "5.1",
+          "titulo": "Metalurgia da soldagem: ciclo térmico, ZTA, pré/pós-aquecimento, tratamentos térmicos, trincas a frio/quente e decoesão lamelar"
+        },
+        {
+          "id": "sol_5_2",
+          "codigo": "5.2",
+          "titulo": "Processos de Soldagem: Eletrodo Revestido (SMAW), TIG (GTAW), MIG/MAG (GMAW) e Arco Submerso (SAW/Unionmelt)"
+        },
+        {
+          "id": "sol_5_3",
+          "codigo": "5.3",
+          "titulo": "Oxicorte"
+        }
+      ]
+    },
+    {
+      "id": "instrumentacao_controle",
+      "nome": "Instrumentação e Controle de Processos",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Alto",
+      "palavras_chave": [
+        "instrumentação",
+        "pid",
+        "proporcional",
+        "integral",
+        "derivativo",
+        "termopar",
+        "pt100",
+        "rtd",
+        "bourdon",
+        "placa de orifício",
+        "rotâmetro",
+        "coriolis",
+        "transmissor",
+        "válvula de controle",
+        "malha fechada",
+        "malha aberta",
+        "setpoint",
+        "isa",
+        "simbologia",
+        "nível",
+        "pressão diferencial",
+        "sensor",
+        "atuador",
+        "erro em regime permanente"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "O BÁSICO ESSENCIAL DE INSTRUMENTAÇÃO INDUSTRIAL PARA PROFISSIONAIS DE AUTOMAÇÃO INDUSTRIAL | ISA5.1",
+          "canal": "Filipe Fraga",
+          "duracao_seg": 2896,
+          "url": "https://www.youtube.com/watch?v=zaHWHyDZsQI",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Malha de Controle de Nível - Aula de Instrumentação!",
+          "canal": "Treinar Serviços",
+          "duracao_seg": 694,
+          "url": "https://www.youtube.com/watch?v=fjHv3TUbztQ",
+          "tipo": "video"
+        },
+        {
+          "titulo": "What is industrial instrumentation?",
+          "canal": "Mundo da Elétrica",
+          "duracao_seg": 513,
+          "url": "https://www.youtube.com/watch?v=K0N-RgSlsEc",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "inst_6_1",
+          "codigo": "6.1",
+          "titulo": "Fundamentos da Instrumentação Industrial: medição de pressão, temperatura, nível e vazão"
+        },
+        {
+          "id": "inst_6_2",
+          "codigo": "6.2",
+          "titulo": "Controle de processos industriais: controlador PID, malhas de pressão, temperatura, nível e vazão"
+        },
+        {
+          "id": "inst_6_3",
+          "codigo": "6.3",
+          "titulo": "Simbologia de instrumentação (norma ISA-5.1 / P&ID)"
+        }
+      ]
+    },
+    {
+      "id": "fabricacao_mecanica",
+      "nome": "Tecnologia de Fabricação Mecânica",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Médio",
+      "palavras_chave": [
+        "usinagem",
+        "torneamento",
+        "fresamento",
+        "furação",
+        "retificação",
+        "cavaco",
+        "taylor",
+        "velocidade de corte",
+        "fundição",
+        "molde",
+        "massalote",
+        "conformação",
+        "laminação",
+        "forjamento",
+        "extrusão",
+        "trefilação",
+        "estampagem",
+        "tratamento superficial",
+        "galvanização",
+        "anodização",
+        "metalurgia do pó",
+        "rugosidade",
+        "tolerância"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Mechanical Maintenance Technician - Manufacturing Processes - Solving and Learning 2",
+          "canal": "Organiza Concursos",
+          "duracao_seg": 1366,
+          "url": "https://www.youtube.com/watch?v=WVJa41xsPG8",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Mechanical Maintenance Technician - Manufacturing Processes - Solving and Learning",
+          "canal": "Organiza Concursos",
+          "duracao_seg": 1869,
+          "url": "https://www.youtube.com/watch?v=eEpnlLBpHIE",
+          "tipo": "video"
+        },
+        {
+          "titulo": "4 - Fundamentos dos Processos de Usinagem",
+          "canal": "Ciências Mecânicas 🔧",
+          "duracao_seg": 4151,
+          "url": "https://www.youtube.com/watch?v=Ox0AqeH6H5o",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "fab_7_1",
+          "codigo": "7.1",
+          "titulo": "Fundição, Conformação Mecânica e Usinagem"
+        },
+        {
+          "id": "fab_7_2",
+          "codigo": "7.2",
+          "titulo": "Tratamento Térmico e Tratamento Superficial"
+        }
+      ]
+    },
+    {
+      "id": "ciencia_dados_digital",
+      "nome": "Ciência de Dados e Tecnologias Digitais",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Médio",
+      "palavras_chave": [
+        "orientada a objeto",
+        "classe",
+        "herança",
+        "polimorfismo",
+        "encapsulamento",
+        "python",
+        "ciência de dados",
+        "machine learning",
+        "aprendizado de máquina",
+        "regressão",
+        "classificação",
+        "estatística",
+        "desvio padrão",
+        "distribuição normal",
+        "inteligência artificial",
+        "rede neural",
+        "big data",
+        "iot",
+        "gêmeo digital",
+        "overfitting"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "SEFAZ AL Final Stretch Post-Notice: Systems Development - Prof. Fernando Pedrosa",
+          "canal": "Estratégia Concursos",
+          "duracao_seg": 7185,
+          "url": "https://www.youtube.com/watch?v=TbIcN73xWjA",
+          "tipo": "video"
+        },
+        {
+          "titulo": "DATA STRUCTURES made easy! (Quick guide for beginner programmers)",
+          "canal": "Attekita Dev",
+          "duracao_seg": 918,
+          "url": "https://www.youtube.com/watch?v=ddXb6CYXMzA",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Análise de Dados - TCU - FGV (2021) - Aula 11",
+          "canal": "Prof.Thiago Cavalcanti",
+          "duracao_seg": 4599,
+          "url": "https://www.youtube.com/watch?v=mhsoDHv3H-8",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "cd_8_1",
+          "codigo": "8.1",
+          "titulo": "Noções de Programação Orientada a Objeto (POO)"
+        },
+        {
+          "id": "cd_8_2",
+          "codigo": "8.2",
+          "titulo": "Conceitos básicos de ciência de dados, estatística e Inteligência Artificial aplicados à engenharia"
+        }
+      ]
+    },
+    {
+      "id": "eletrotecnica",
+      "nome": "Eletrotécnica Aplicada",
+      "bloco": "Bloco III",
+      "peso_estrategico": "Complementar",
+      "palavras_chave": [
+        "motor elétrico",
+        "motor de indução",
+        "gerador",
+        "síncrono",
+        "assíncrono",
+        "escorregamento",
+        "fator de potência",
+        "trifásico",
+        "corrente alternada",
+        "corrente contínua",
+        "transformador",
+        "lei de faraday",
+        "inversor de frequência",
+        "potência ativa",
+        "reativa",
+        "aparente"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Concurso Petrobras 2017 - Elétrica - 8ª Questão Resolvida (RFvideoaulas)",
+          "canal": "RFvideos",
+          "duracao_seg": 534,
+          "url": "https://www.youtube.com/watch?v=SDdEu_snbTQ",
+          "tipo": "video"
+        },
+        {
+          "titulo": "#DCMachine #DCMotor #DCGenerator #DirectCurrent #ElectricalMachines #ElectricalEngineering",
+          "canal": "Prof Octavio Gouveia-Concurso Petrobras Transpetro",
+          "duracao_seg": 1363,
+          "url": "https://www.youtube.com/watch?v=iLTbYZyNrus",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Máquinas de corrente contínua CC #MáquinasElétricas#CorrenteContínua#MotorCC#GeradorCC",
+          "canal": "Prof Octavio Gouveia-Concurso Petrobras Transpetro",
+          "duracao_seg": 7207,
+          "url": "https://www.youtube.com/watch?v=xNJXB1dEVww",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "elet_9_1",
+          "codigo": "9.1",
+          "titulo": "Princípios de funcionamento de geradores e motores elétricos"
+        }
+      ]
+    },
+    {
+      "id": "elementos_maquinas_normas",
+      "nome": "Elementos de Máquinas, END e Normas (Complementar Cesgranrio/Transpetro)",
+      "bloco": "Complementar Cesgranrio / Normas",
+      "peso_estrategico": "Alto",
+      "palavras_chave": [
+        "rolamento",
+        "mancal",
+        "lubrificação",
+        "parafuso",
+        "chaveta",
+        "mola",
+        "acoplamento",
+        "selo mecânico",
+        "gaxeta",
+        "fadiga",
+        "soderberg",
+        "goodman",
+        "gerber",
+        "nr-13",
+        "nr13",
+        "asme",
+        "api 610",
+        "api 650",
+        "api 617",
+        "vaso de pressão",
+        "tubulação industrial",
+        "ensaio não destrutivo",
+        "ultrassom",
+        "líquido penetrante",
+        "partícula magnética",
+        "radiografia",
+        "manutenção preditiva",
+        "confiabilidade",
+        "mtbf",
+        "mttr",
+        "fmea",
+        "rcm"
+      ],
+      "videoaulas": [
+        {
+          "titulo": "Elementos de Máquina no Concurso Petrobras | Máquinas Mecânicas",
+          "canal": "Concurseiro Zero1 | Engenharia",
+          "duracao_seg": 3938,
+          "url": "https://www.youtube.com/watch?v=8B8VMNsPYd4",
+          "tipo": "video"
+        },
+        {
+          "titulo": "Aula 01 - Elementos de Máquinas - Conceitos Fundamentais",
+          "canal": "Marco Hiroshi Naka",
+          "duracao_seg": 914,
+          "url": "https://www.youtube.com/watch?v=qitpf8brvRI",
+          "tipo": "video"
+        },
+        {
+          "titulo": "NR-13: Quem realmente manda na Caldeira? (A Pegadinha da Cesgranrio).",
+          "canal": "PetroAgilize - Concurso Petrobras",
+          "duracao_seg": 352,
+          "url": "https://www.youtube.com/watch?v=dDEZG4bcaWM",
+          "tipo": "video"
+        }
+      ],
+      "subtopicos": [
+        {
+          "id": "emn_1",
+          "codigo": "C.1",
+          "titulo": "Elementos de Máquinas: mancais, rolamentos, eixos, engrenagens, parafusos, molas, selos e lubrificação"
+        },
+        {
+          "id": "emn_2",
+          "codigo": "C.2",
+          "titulo": "Fadiga de materiais e projeto à fadiga (Curva S-N, critérios de Goodman, Soderberg e Gerber)"
+        },
+        {
+          "id": "emn_3",
+          "codigo": "C.3",
+          "titulo": "Ensaios Não Destrutivos (END): visual, líquido penetrante, partículas magnéticas, ultrassom e radiografia"
+        },
+        {
+          "id": "emn_4",
+          "codigo": "C.4",
+          "titulo": "Normas Técnicas e Segurança Industrial: NR-13 (Caldeiras, Vasos de Pressão e Tubulações), ASME VIII / B31.3, API 610/617/650"
+        },
+        {
+          "id": "emn_5",
+          "codigo": "C.5",
+          "titulo": "Engenharia de Manutenção e Confiabilidade (Preditiva, Preventiva, RCM, FMEA, MTBF/MTTR)"
+        }
+      ]
+    }
+  ]
+}

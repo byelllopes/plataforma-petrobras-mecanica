@@ -1,0 +1,40 @@
+{
+  "disciplina_id": "fabricacao_mecanica",
+  "titulo": "Tecnologia de Fabricação Mecânica (Usinagem, Conformação e Fundição)",
+  "bloco": "Bloco III",
+  "visao_geral": "Cobre os 3 grandes grupos de fabricação: Fundição (solidificação, regra de Chvorinov, massalotes, defeitos), Conformação Plástica (trabalho a frio vs a quente — temperatura de recristalização, laminação, forjamento, extrusão e trefilação) e Usinagem (parâmetros de corte, equação de vida de ferramenta de Taylor e fresamento).",
+  "secoes": [
+    {
+      "titulo": "15.1 Fundição, Conformação Plástica e Usinagem",
+      "conteudo": "• Fundição: o massalote serve como reservatório de metal líquido para compensar a contração de solidificação (evitar rechupes); por isso o módulo de solidificação (V/A) do massalote deve ser MAIOR que o da peça! • Conformação a Quente (T > T_recristalização ≈ 0,4–0,5 T_f em Kelvin): menores esforços, sem encruamento permanente, refina grãos, mas gera carepa/oxidação e pior acabamento dimensional. • Conformação a Frio (T < T_recristalização): promove encruamento (aumenta dureza/resistência), excelente acabamento superficial e precisão dimensional, porém exige maiores forças e reduz ductilidade. • Usinagem: velocidade de corte V_c (m/min) = π·D·n / 1000. Na Equação de Taylor (V·Tⁿ = C), o parâmetro que MAIS reduz a vida T da ferramenta é o aumento da VELOCIDADE DE CORTE V!",
+      "equacoes": [
+        {
+          "nome": "Regra de Chvorinov (Solidificação) e Equação de Taylor (Usinagem)",
+          "latex": "t_s = B \\left(\\frac{V}{A}\\right)^2 \\quad ; \\quad V \\cdot T^n = C",
+          "descricao": "Na usinagem, n ≈ 0,1–0,15 (aço rápido), 0,2–0,3 (metal duro), 0,5–0,7 (cerâmica)."
+        },
+        {
+          "nome": "Velocidade de Corte no Torneamento / Furação",
+          "latex": "V_c = \\frac{\\pi D n}{1000}\\ \\left[\\mathrm{m/min}\\right]",
+          "descricao": "D = diâmetro da peça ou broca (mm); n = rotação (rpm)."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: O forjamento a quente alinha as fibras de escoamento metálico seguindo o contorno da peça, conferindo resistência à fadiga e ao impacto SUPERIOR à de peças usinadas ou fundidas!",
+    "CESGRANRIO: No fresamento concordante (down milling), o cavaco começa grosso e termina fino (melhor acabamento, mas exige máquina sem folga no fuso); no discordante (up milling), começa fino e termina grosso."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Rotação no Torneamento Cilíndrico",
+      "enunciado": "Um eixo de diâmetro D = 100 mm deve ser torneado com velocidade de corte V_c = 157 m/min. Determine a rotação n do torno em rpm (use π = 3,14).",
+      "passos": [
+        "1. Isolar n na fórmula V_c = π·D·n / 1000 → n = (1000 · V_c) / (π · D).",
+        "2. n = (1000 × 157) / (3,14 × 100) = 157.000 / 314 = 500 rpm."
+      ],
+      "equacao_chave": "n = \\frac{1000 \\, V_c}{\\pi D} = \\frac{1000 \\cdot 157}{3{,}14 \\cdot 100} = 500\\ \\mathrm{rpm}",
+      "resposta_final": "n = 500 rpm."
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "disciplina_id": "metalurgia_materiais",
+  "titulo": "Metalurgia Física, Diagrama Fe-C e Tratamentos Térmicos",
+  "bloco": "Bloco II",
+  "visao_geral": "Coração do Bloco II na Petrobras! A banca cobra com profundidade: estruturas cristalinas (CCC, CFC, HC), Diagrama Ferro-Carbono (reações eutetoide, eutética e peritética; regra da alavanca), curvas TTT/CCT, tratamentos térmicos (recozimento, normalização, têmpera, revenimento) e termoquímicos (cementação, nitretação), além de ensaios mecânicos (tração, dureza e impacto Charpy / temperatura de transição dúctil-frágil).",
+  "secoes": [
+    {
+      "titulo": "5.1 Estruturas Cristalinas e Mecanismos de Endurecimento",
+      "conteudo": "Metais CFC (Al, Cu, Ni, Fe-γ/austenita) possuem 4 átomos/célula, fator de empacotamento 0,74 e NÃO apresentam transição dúctil-frágil severa a baixas temperaturas (excelentes para serviço criogênico). Metais CCC (Fe-α/ferrita, Cr, Mo) possuem 2 átomos/célula, FEA = 0,68 e sofrem transição dúctil-frágil (DBTT). Os 4 mecanismos clássicos de aumento de resistência bloqueiam o movimento de discordâncias: solução sólida, encruamento, refino de grão (Hall-Petch) e endurecimento por precipitação.",
+      "equacoes": [
+        {
+          "nome": "Equação de Hall-Petch (Refino de Grão)",
+          "latex": "\\sigma_y = \\sigma_0 + k_y \\, d^{-1/2}",
+          "descricao": "ÚNICO mecanismo que aumenta simultaneamente a resistência mecânica E a tenacidade!"
+        },
+        {
+          "nome": "Regra da Alavanca em Diagramas de Fases",
+          "latex": "W_\\alpha = \\frac{C_\\beta - C_0}{C_\\beta - C_\\alpha} \\quad ; \\quad W_\\beta = \\frac{C_0 - C_\\alpha}{C_\\beta - C_\\alpha}",
+          "descricao": "Calcula frações mássicas de fases em equilíbrio isotérmico."
+        }
+      ]
+    },
+    {
+      "titulo": "5.2 Diagrama Ferro-Carbono e Microestruturas",
+      "conteudo": "Pontos invariantes fundamentais do sistema Fe-Fe3C: • Eutetoide (727 °C, 0,77% C): Austenita (γ) → Ferrita (α, 0,022% C) + Cementita (Fe3C, 6,7% C) = Perlita. • Eutético (1147 °C, 4,3% C): Líquido → Austenita (2,11% C) + Cementita = Ledeburita (ferros fundidos). • Aços hipoeutetoides (< 0,77% C): Ferrita proeutetoide + Perlita. • Aços hipereutetoides (0,77% a 2,11% C): Cementita proeutetoide + Perlita.",
+      "equacoes": [
+        {
+          "nome": "Fração de Perlita em Aço Hipoeutetoide (C0 < 0,77%)",
+          "latex": "W_{\\mathrm{perlita}} = \\frac{C_0 - 0{,}022}{0{,}77 - 0{,}022}",
+          "descricao": "Para aço SAE 1040 (0,40% C): W_perlita ≈ 50,5% e W_ferrita_proeut ≈ 49,5%."
+        }
+      ]
+    },
+    {
+      "titulo": "5.3 Tratamentos Térmicos, Termoquímicos e Ensaios Mecânicos",
+      "conteudo": "• Recozimento pleno: resfriamento lento no forno → máxima ductilidade, perlita grosseira, baixa dureza. • Normalização: resfriamento ao ar calmo → refino de grão, perlita fina, mais resistente que recozido. • Têmpera: resfriamento brusco acima da taxa crítica (curva TTT) → forma MARTENSITA (estrutura TCC supersaturada, transformação adifusional/cisalhante, altíssima dureza e fragilidade). • Revenimento (obrigatório após têmpera): reaquecimento abaixo de A1 (727 °C) para aliviar tensões e recuperar tenacidade. • Termoquímicos: Cementação (difusão de C em fase austenítica, 850–950 °C) e Nitretação (difusão de N em fase ferrítica, 500–570 °C, dispensa têmpera posterior e causa mínima distorção!).",
+      "equacoes": [
+        {
+          "nome": "Tensão Verdadeira e Deformação Verdadeira (Tração)",
+          "latex": "\\sigma_v = \\sigma_e (1 + \\varepsilon_e) \\quad ; \\quad \\varepsilon_v = \\ln(1 + \\varepsilon_e)",
+          "descricao": "Válidas até o início da estricção (tensão máxima / limite de resistência)."
+        }
+      ]
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: A martensita NÃO aparece no diagrama de equilíbrio Fe-C porque é uma fase metaestável obtida fora do equilíbrio (resfriamento rápido sem difusão)!",
+    "CEBRASPE: Aços inoxidáveis AUSTENÍTICOS (série 300, ex: AISI 304/316 — estrutura CFC) NÃO são endurecíveis por têmpera e são não-magnéticos no estado recozido.",
+    "CESGRANRIO: A nitretação ocorre abaixo da temperatura eutetoide (~520 °C), gerando altíssima dureza superficial SEM necessidade de têmpera e com distorção dimensional quase nula.",
+    "CEBRASPE: Em ensaios de impacto Charpy, a temperatura de transição dúctil-frágil (DBTT) é característica de ligas CCC (como aços carbono), sendo ausente em ligas CFC."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Regra da Alavanca no Diagrama Fe-C (Estilo Petrobras/Cesgranrio)",
+      "enunciado": "Um aço carbono SAE 1020 (0,20% C) é resfriado lentamente desde a zona austenítica até logo abaixo de 727 °C. Calcule as frações mássicas de ferrita proeutetoide e de perlita (considere C_α = 0,02% e C_eut = 0,77%).",
+      "passos": [
+        "1. Como 0,20% < 0,77%, o aço é hipoeutetoide (ferrita proeutetoide + perlita).",
+        "2. Fração de perlita (equivalente à austenita remanescente a 727 °C): W_p = (0,20 - 0,02) / (0,77 - 0,02) = 0,18 / 0,75 = 0,24 (24%).",
+        "3. Fração de ferrita proeutetoide: W_α_pro = 1 - 0,24 = 0,76 (76%)."
+      ],
+      "equacao_chave": "W_{\\mathrm{perlita}} = \\frac{0{,}20 - 0{,}02}{0{,}77 - 0{,}02} = 24\\% \\quad ; \\quad W_{\\alpha\\mathrm{,pro}} = 76\\%",
+      "resposta_final": "76% de ferrita proeutetoide e 24% de perlita."
+    }
+  ]
+}

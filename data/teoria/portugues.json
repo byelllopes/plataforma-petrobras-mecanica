@@ -1,0 +1,35 @@
+{
+  "disciplina_id": "portugues",
+  "titulo": "Língua Portuguesa para Cebraspe e Cesgranrio",
+  "bloco": "Conhecimentos Básicos",
+  "visao_geral": "Responsável por grande parte da nota de Conhecimentos Básicos (30–35 itens no Cebraspe; 10 questões na Cesgranrio). O Cebraspe privilegia reescrita de períodos, coesão referencial, pontuação (vírgula com orações adjetivas e adjuntos deslocados) e concordância; a Cesgranrio foca em interpretação, conectivos, regência/crase e colocação pronominal.",
+  "secoes": [
+    {
+      "titulo": "P.1 Coesão, Pontuação, Crase e Concordância — Regras de Ouro",
+      "conteudo": "• Oração Adjetiva Explicativa (COM vírgula) generaliza o antecedente; Restritiva (SEM vírgula) limita. A retirada/inserção de vírgulas em adjetivas mantém a correção gramatical, mas ALTERA o sentido! • Crase proibida: antes de verbo, palavra masculina (salvo 'à moda de'), pronomes pessoais/indefinidos e 'a' no singular antes de plural. • Verbos impessoais (HAVER no sentido de existir/tempo decorrido e FAZER indicando tempo/clima) ficam SEMPRE na 3ª pessoa do singular, inclusive na locução verbal ('Deve haver soluções').",
+      "equacoes": []
+    },
+    {
+      "titulo": "P.2 Colocação Pronominal e Reescrita de Períodos",
+      "conteudo": "• Próclise obrigatória com palavras atrativas: negação (não, nunca), advérbios sem vírgula, pronomes relativos (que, onde), conjunções subordinativas (embora, se, quando) e frases exclamativas/optativas. • Jamais iniciar frase com pronome oblíquo átono (Me diga → Diga-me). • Mesóclise apenas com futuro do presente ou futuro do pretérito SEM palavra atrativa ('Far-se-á a inspeção').",
+      "equacoes": []
+    }
+  ],
+  "pegadinhas_banca": [
+    "CEBRASPE: 'Sem prejuízo da correção gramatical E dos sentidos originais' — se trocar 'mas' por 'portanto' ou tirar vírgula de oração adjetiva, o sentido MUDA (item ERRADO!).",
+    "CESGRANRIO: Atenção ao verbo 'assistir' (ver = VTI com 'a' → 'assistir ao filme'; ajudar = VTD) e 'visar' (objetivar = VTI com 'a').",
+    "CEBRASPE: Sujeito posposto oracional ou preposicionado ('Trata-se de equipamentos' — índice de indeterminação do sujeito → verbo SEMPRE no singular!)."
+  ],
+  "exemplos_resolvidos": [
+    {
+      "titulo": "Exemplo 1 — Concordância com Partícula 'SE' (Clássico Cebraspe/Cesgranrio)",
+      "enunciado": "Compare a concordância correta em: (I) 'Inspecionaram-se os vasos de pressão' e (II) 'Necessita-se de engenheiros mecânicos'.",
+      "passos": [
+        "1. Em (I), 'inspecionar' é VTD → 'se' é partícula apassivadora → 'os vasos de pressão' é sujeito paciente plural → verbo no PLURAL (Inspecionaram-se).",
+        "2. Em (II), 'necessitar' é VTI (exige preposição 'de') → 'se' é índice de indeterminação do sujeito → verbo obrigatoriamente na 3ª pessoa do SINGULAR (Necessita-se)."
+      ],
+      "equacao_chave": "",
+      "resposta_final": "Ambas as construções estão gramaticalmente corretas."
+    }
+  ]
+}
