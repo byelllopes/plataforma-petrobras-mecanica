@@ -160,13 +160,24 @@ CUSTOM_CSS = """
         fill: #0F172A !important;
         color: #0F172A !important;
     }
-    section[data-testid="stSidebar"] div[data-testid="stAlert"] {
-        background-color: rgba(16, 185, 129, 0.16) !important;
-        border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    section[data-testid="stSidebar"] [data-testid="stAlert"],
+    section[data-testid="stSidebar"] [data-testid="stAlert"] > div,
+    section[data-testid="stSidebar"] [data-testid="stAlertContainer"],
+    section[data-testid="stSidebar"] [role="alert"] {
+        background-color: #064E3B !important;
+        border: 1px solid #10B981 !important;
         color: #ECFDF5 !important;
     }
-    section[data-testid="stSidebar"] div[data-testid="stAlert"] * {
+    section[data-testid="stSidebar"] [data-testid="stAlert"] div,
+    section[data-testid="stSidebar"] [data-testid="stAlert"] p,
+    section[data-testid="stSidebar"] [data-testid="stAlert"] span,
+    section[data-testid="stSidebar"] [data-testid="stAlert"] svg {
+        background-color: transparent !important;
         color: #ECFDF5 !important;
+        fill: #ECFDF5 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stAlert"] > div {
+        background-color: #064E3B !important;
     }
     section[data-testid="stSidebar"] code {
         background-color: #1E293B !important;

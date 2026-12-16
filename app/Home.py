@@ -178,22 +178,7 @@ with col_left:
     st.plotly_chart(fig_bar, width="stretch")
 
 with col_right:
-    st.subheader("🎯 Progresso por Bloco & Radar Técnico")
-    df_bloco = (
-        df_prog.groupby("bloco", as_index=False)
-        .agg(
-            subtopicos=("total_sub", "sum"),
-            teoria=("teoria_ok", "sum"),
-            pontos=("progresso_pct", "mean"),
-            questoes_banco=("qtd_banco", "sum"),
-            respondidas=("respondidas", "sum"),
-            acertos=("acertos", "sum"),
-        )
-    )
-    df_bloco["progresso_medio"] = df_bloco["pontos"].round(1)
-    df_bloco["acerto_bloco"] = df_bloco.apply(
-        lambda r: round(100.0 * r["acertos"] / r["respondidas"], 1) if r["respondidas"] > 0 else 0.0, axis=1
-    )
+    st.subheader("🎯 Radar Técnico dos Pilares da Mecânica")
 
     # Radar dos 8 pilares com rótulos quebrados (<br>), margens amplas e eixo radial limpo
     prog_by_id = df_prog.set_index("disciplina_id")
@@ -264,20 +249,41 @@ with col_right:
     )
     st.plotly_chart(fig_radar, width="stretch")
 
-# ===================== RESUMO POR BLOCO (LARGURA TOTAL) =====================
+# ===================== RESUMO POR BLOCO (LARGURA TOTAL, SEMPRE VISÍVEL) =====================
 st.subheader("📋 Resumo por Bloco do Edital")
+df_bloco = (
+    df_prog.groupby("bloco", as_index=False)
+    .agg(
+        subtopicos=("total_sub", "sum"),
+        teoria=("teoria_ok", "sum"),
+        pontos=("progresso_pct", "mean"),
+        questoes_banco=("qtd_banco", "sum"),
+        respondidas=("respondidas", "sum"),
+        acertos=("acertos", "sum"),
+    )
+)
+df_bloco["progresso_medio"] = df_bloco["pontos"].fillna(0.0).round(1)
+df_bloco["acerto_bloco"] = df_bloco.apply(
+    lambda r: round(100.0 * r["acertos"] / r["respondidas"], 1) if r["respondidas"] > 0 else 0.0, axis=1
+)
+
 st.dataframe(
-    df_bloco[["bloco", "subtopicos", "progresso_medio", "questoes_banco", "acerto_bloco"]].rename(
+    df_bloco[["bloco", "subtopicos", "teoria", "progresso_medio", "questoes_banco", "acerto_bloco"]].rename(
         columns={
             "bloco": "Bloco",
             "subtopicos": "Subtópicos",
+            "teoria": "Teoria Concluída",
             "progresso_medio": "Progresso (%)",
-            "questoes_banco": "Questões",
+            "questoes_banco": "Questões no Banco",
             "acerto_bloco": "Acerto (%)",
         }
     ),
     width="stretch",
     hide_index=True,
+    column_config={
+        "Progresso (%)": st.column_config.ProgressColumn("Progresso (%)", format="%.1f%%", min_value=0, max_value=100),
+        "Acerto (%)": st.column_config.NumberColumn("Acerto (%)", format="%.1f%%"),
+    },
 )
 
 # ===================== CENTRAL DE REVISÕES ESPAÇADAS (24H / 7D / 30D) =====================
