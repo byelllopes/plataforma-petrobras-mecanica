@@ -54,6 +54,79 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# ===================== ONBOARDING DIA 1 (QUANDO O PAINEL ESTÁ ZERADO) =====================
+is_zero_state = (stats["total_respostas"] == 0 and stats["pct_geral"] == 0.0)
+if is_zero_state:
+    st.markdown(
+        f"""
+        <div class="onboarding-card">
+            <h4>🚀 Primeiros Passos (Dia 1) — Bem-vindo(a), {active_user['nome']}!</h4>
+            <p>
+                Seu painel começa zerado por design: cada perfil acompanha o próprio avanço de forma independente.<br/>
+                Escolha uma <b>disciplina âncora</b> abaixo e dê o primeiro passo — seus KPIs, gráficos, radar e revisões serão atualizados automaticamente.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    ancora_opcoes = {
+        "termodinamica": "Termodinâmica (Bloco I • Peso Muito Alto)",
+        "resistencia_materiais": "Resistência dos Materiais (Bloco I • Peso Muito Alto)",
+        "mecanica_fluidos": "Mecânica dos Fluidos (Bloco I • Peso Muito Alto)",
+    }
+    oa1, oa2, oa3, oa4 = st.columns([2.2, 1.2, 1.2, 1.2])
+    ancora_id = oa1.selectbox(
+        "Disciplina âncora sugerida para começar",
+        options=list(ancora_opcoes.keys()),
+        format_func=lambda k: ancora_opcoes[k],
+        label_visibility="collapsed",
+        key=f"ancora_dia1_{user_id}",
+    )
+    if oa2.button("🎯 Banco de Questões", type="primary", width="stretch", key=f"go_q_dia1_{user_id}"):
+        st.session_state["filtro_disciplina_questoes"] = ancora_id
+        st.switch_page("pages/3_Banco_de_Questoes.py")
+    if oa3.button("🎓 Sala de Aula", width="stretch", key=f"go_sala_dia1_{user_id}"):
+        st.session_state["sala_disciplina_id"] = ancora_id
+        st.switch_page("pages/2_Sala_de_Aula.py")
+    if oa4.button("📐 Guia de Normas", width="stretch", key=f"go_norm_dia1_{user_id}"):
+        st.switch_page("pages/4_Guia_Normas_e_Formulas.py")
+
+# ===================== GUIA COMPACTO: COMO USAR EM 3 PASSOS =====================
+with st.expander("🧭 Como usar em 3 passos (Regra prática: 30–40% Teoria / 60–70% Questões + Erros)", expanded=is_zero_state):
+    s1, s2, s3 = st.columns(3)
+    s1.markdown(
+        """
+        <div class="step-pill">
+            <b>1. Crie seu perfil (e IA opcional)</b><br/>
+            Selecione ou crie seu perfil na barra lateral (PIN opcional). O <b>modo técnico offline funciona sem chave</b>; se quiser IA sob demanda, cole sua própria <code>GEMINI_API_KEY</code> — ela fica ativa apenas nesta sessão do navegador.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    s2.markdown(
+        """
+        <div class="step-pill">
+            <b>2. Diagnóstico ou Módulo Base</b><br/>
+            Resolva <b>10–15 questões de diagnóstico</b> no Banco de Questões ou estude <b>1 disciplina âncora</b> (Termodinâmica, ResMat ou Mecânica dos Fluidos) na Sala de Aula e gere sua Apostila PDF.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    s3.markdown(
+        """
+        <div class="step-pill">
+            <b>3. Caderno de Erros & Revisões</b><br/>
+            Classifique o motivo de cada erro no <b>Caderno de Erros</b> e refaça até acertar. Marque os tópicos no Edital Verticalizado para ativar as revisões automáticas de <b>24h / 7d / 30d</b>.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "⚖️ **Regra prática de aprovação:** dedique **~30–40%** do tempo a teoria e fórmulas e **~60–70%** a questões oficiais + revisão ativa do Caderno de Erros."
+    )
+
+st.markdown("")
+
 # ===================== KPI CARDS =====================
 c1, c2, c3, c4, c5, c6 = st.columns(6)
 c1.metric(

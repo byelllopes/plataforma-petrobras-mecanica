@@ -139,6 +139,39 @@ CUSTOM_CSS = """
     .tag-erro { background: #FEE2E2; color: #991B1B; }
     .tag-superado { background: #DCFCE7; color: #166534; }
 
+    /* Onboarding Day-1 card */
+    .onboarding-card {
+        background: linear-gradient(135deg, #F0FDF4 0%, #FFFFFF 65%, #FFFBEB 100%);
+        border: 1px solid #BBF7D0;
+        border-left: 5px solid #008542;
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 2px 8px rgba(0, 133, 66, 0.07);
+    }
+    .onboarding-card h4 {
+        color: #064E3B !important;
+        margin: 0 0 0.35rem 0 !important;
+        font-size: 1.05rem !important;
+    }
+    .onboarding-card p {
+        color: #1E293B;
+        margin: 0;
+        font-size: 0.91rem;
+        line-height: 1.45;
+    }
+    .step-pill {
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-top: 3px solid #008542;
+        border-radius: 8px;
+        padding: 0.75rem 0.9rem;
+        height: 100%;
+    }
+    .step-pill b {
+        color: #064E3B;
+    }
+
     /* Sidebar polish */
     section[data-testid="stSidebar"] {
         background-color: #0F172A;
@@ -163,20 +196,20 @@ CUSTOM_CSS = """
     section[data-testid="stSidebar"] [data-testid="stAlert"],
     section[data-testid="stSidebar"] [data-testid="stAlert"] > div,
     section[data-testid="stSidebar"] [data-testid="stAlertContainer"],
+    section[data-testid="stSidebar"] .stAlert,
     section[data-testid="stSidebar"] [role="alert"] {
         background-color: #064E3B !important;
         border: 1px solid #10B981 !important;
         color: #ECFDF5 !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stAlert"] div,
     section[data-testid="stSidebar"] [data-testid="stAlert"] p,
     section[data-testid="stSidebar"] [data-testid="stAlert"] span,
+    section[data-testid="stSidebar"] [data-testid="stAlert"] div,
     section[data-testid="stSidebar"] [data-testid="stAlert"] svg {
-        background-color: transparent !important;
         color: #ECFDF5 !important;
         fill: #ECFDF5 !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stAlert"] > div {
+    section[data-testid="stSidebar"] [data-testid="stAlert"] div {
         background-color: #064E3B !important;
     }
     section[data-testid="stSidebar"] code {

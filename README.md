@@ -27,6 +27,18 @@ Plataforma web colaborativa e multiusuário construída em **Python + Streamlit 
 
 ---
 
+## 🧭 Como usar em 3 passos (Fluxo Recomendado)
+
+O painel inicia zerado por design para cada perfil. Para começar do jeito mais eficiente no Dia 1:
+
+1. **Crie seu perfil (e configure IA se quiser):** na barra lateral, selecione ou crie seu perfil com PIN opcional. O **modo técnico offline funciona normalmente sem nenhuma chave**; se desejar explicações algébricas geradas por IA, cole sua própria `GEMINI_API_KEY` gratuita do Google AI Studio — ela permanece **somente na sessão atual do navegador** (nunca é gravada no SQLite nem compartilhada com outros usuários).
+2. **Faça 10–15 questões de diagnóstico ou abra 1 módulo base:** inicie por uma disciplina âncora do Bloco I (**Termodinâmica, Resistência dos Materiais ou Mecânica dos Fluidos**) no **Banco de Questões** ou na **Sala de Aula** (onde também é possível compilar sua Apostila PDF).
+3. **Feche o ciclo com Caderno de Erros e Revisões Espaçadas:** classifique cada erro no **Caderno de Erros** (*Falta de Teoria, Cálculo/Unidade, Norma Técnica, Interpretação*), refaça até acertar e marque os subtópicos concluídos no **Edital Verticalizado** para acionar automaticamente o ciclo **24h / 7d / 30d**.
+
+> **⚖️ Regra prática de alto rendimento:** distribua sua carga horária em aproximadamente **30–40% para teoria e fórmulas** e **60–70% para resolução de questões oficiais + revisão ativa do Caderno de Erros**.
+
+---
+
 ## 💻 Como Clonar, Instalar e Rodar Localmente
 
 O repositório já inclui o banco inicial (`data/banco_estudos.db`), o edital (`edital_petrobras_mecanica.json`), os 20 módulos teóricos (`data/teoria/`) e as imagens das questões (`data/questoes_imgs/`), pronto para uso imediato após o clone.
