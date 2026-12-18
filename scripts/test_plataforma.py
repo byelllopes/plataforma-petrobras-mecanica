@@ -23,7 +23,7 @@ from app.db import (
     checkpoint_db,
 )
 from app.utils.pdf_generator import gerar_apostila_pdf, load_teoria
-from app.utils.explainer import gerar_explicacao_offline, resolve_gemini_api_key
+from app.utils.explainer import gerar_explicacao_offline, resolve_gemini_api_key, resolve_gemini_model
 from streamlit.testing.v1 import AppTest
 
 
@@ -188,7 +188,20 @@ def test_gemini_key_priority():
         k, src = resolve_gemini_api_key(session_key="")
         assert k == "" and src == "offline", f"Fallback offline falhou: {k}, {src}"
 
-        # 4. Garantir que nenhuma chave de teste foi gravada no SQLite
+        # 4. Validar modelo padrão e override via GEMINI_MODEL
+        prev_model = os.environ.get("GEMINI_MODEL")
+        try:
+            os.environ.pop("GEMINI_MODEL", None)
+            assert resolve_gemini_model() == "gemini-3.5-flash-lite", f"Modelo padrão inesperado: {resolve_gemini_model()}"
+            os.environ["GEMINI_MODEL"] = "models/gemini-3.5-pro"
+            assert resolve_gemini_model() == "gemini-3.5-pro", f"Override GEMINI_MODEL falhou: {resolve_gemini_model()}"
+        finally:
+            if prev_model is not None:
+                os.environ["GEMINI_MODEL"] = prev_model
+            else:
+                os.environ.pop("GEMINI_MODEL", None)
+
+        # 5. Garantir que nenhuma chave de teste foi gravada no SQLite
         with get_conn() as conn:
             tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
             for t in tables:
