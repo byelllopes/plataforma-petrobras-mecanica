@@ -138,6 +138,29 @@ CUSTOM_CSS = """
     .tag-anulada { background: #FEE2E2; color: #991B1B; }
     .tag-erro { background: #FEE2E2; color: #991B1B; }
     .tag-superado { background: #DCFCE7; color: #166534; }
+    .tag-revisao { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+
+    /* Enunciado uniforme (evita quebrar 1ª frase como título desconexo) */
+    .enunciado-box {
+        background: #FFFFFF;
+        color: #0F172A;
+        font-size: 1.03rem;
+        line-height: 1.62;
+        padding: 0.45rem 0.2rem 0.75rem 0.2rem;
+        white-space: pre-line;
+    }
+
+    /* Limitar altura das figuras de questões para evitar distorção/overflow */
+    div[data-testid="stImage"] img {
+        max-height: 440px !important;
+        width: auto !important;
+        max-width: 100% !important;
+        object-fit: contain !important;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        background: #FFFFFF;
+        padding: 4px;
+    }
 
     /* Onboarding Day-1 card */
     .onboarding-card {

@@ -18,6 +18,15 @@ MOTIVOS_ERRO = [
     "Pegadinha da Banca",
 ]
 
+TIPOS_REPORTE_EXTRACAO = [
+    "Figura cortada, duplicada ou ausente",
+    "Alternativas (A)–(E) incompletas ou embaralhadas",
+    "Enunciado quebrado ou com texto faltando",
+    "Gabarito oficial divergente",
+    "Disciplina classificada incorretamente",
+    "Outro erro de extração",
+]
+
 
 def hash_pin(pin: str) -> str:
     clean = (pin or "").strip()
@@ -182,6 +191,8 @@ def init_db():
                 imagens_json TEXT,
                 pagina_pdf INTEGER,
                 explicacao_tecnica TEXT,
+                revisao_pendente INTEGER DEFAULT 0,
+                motivo_revisao TEXT DEFAULT '',
                 UNIQUE(prova_id, numero),
                 FOREIGN KEY (prova_id) REFERENCES provas(id) ON DELETE CASCADE
             );
@@ -215,6 +226,13 @@ def init_db():
 
         # Migrar v1 -> v2 se necessario
         _migrate_v1_to_v2(conn, default_uid)
+
+        # Garantir colunas de curadoria/saneamento em questoes (bancos ja existentes)
+        if _table_exists(conn, "questoes"):
+            if not _table_has_column(conn, "questoes", "revisao_pendente"):
+                conn.execute("ALTER TABLE questoes ADD COLUMN revisao_pendente INTEGER DEFAULT 0")
+            if not _table_has_column(conn, "questoes", "motivo_revisao"):
+                conn.execute("ALTER TABLE questoes ADD COLUMN motivo_revisao TEXT DEFAULT ''")
 
         # Criar tabelas individuais por usuario (se ainda nao existirem)
         conn.executescript(
@@ -291,12 +309,26 @@ def init_db():
                 FOREIGN KEY (questao_id) REFERENCES questoes(id) ON DELETE CASCADE
             );
 
+            CREATE TABLE IF NOT EXISTS reportes_extracao (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                questao_id INTEGER NOT NULL,
+                tipo_problema TEXT NOT NULL,
+                comentario TEXT DEFAULT '',
+                criado_em TEXT NOT NULL,
+                resolvido INTEGER DEFAULT 0,
+                FOREIGN KEY (user_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+                FOREIGN KEY (questao_id) REFERENCES questoes(id) ON DELETE CASCADE
+            );
+
             CREATE INDEX IF NOT EXISTS idx_questoes_disciplina ON questoes(disciplina_id);
             CREATE INDEX IF NOT EXISTS idx_questoes_prova ON questoes(prova_id);
+            CREATE INDEX IF NOT EXISTS idx_questoes_revisao ON questoes(revisao_pendente);
             CREATE INDEX IF NOT EXISTS idx_prog_user ON progresso_subtopicos(user_id, disciplina_id);
             CREATE INDEX IF NOT EXISTS idx_resp_user_questao ON respostas_usuario(user_id, questao_id);
             CREATE INDEX IF NOT EXISTS idx_sim_user ON simulados(user_id);
             CREATE INDEX IF NOT EXISTS idx_erros_user ON caderno_erros(user_id, resolvido);
+            CREATE INDEX IF NOT EXISTS idx_reportes_questao ON reportes_extracao(questao_id);
             """
         )
 
@@ -519,6 +551,48 @@ def toggle_erro_resolvido(user_id: int, questao_id: int, resolvido: int):
 def save_explicacao_questao(questao_id: int, explicacao: str):
     with get_conn() as conn:
         conn.execute("UPDATE questoes SET explicacao_tecnica = ? WHERE id = ?", (explicacao, questao_id))
+
+
+def save_reporte_extracao(user_id: int, questao_id: int, tipo_problema: str, comentario: str = "") -> int:
+    """Registra um reporte de erro de extração vinculado ao usuário/questão e marca revisao_pendente = 1."""
+    now = datetime.now().isoformat(timespec="seconds")
+    clean_comment = (comentario or "").strip()
+    with get_conn() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO reportes_extracao (user_id, questao_id, tipo_problema, comentario, criado_em, resolvido)
+            VALUES (?, ?, ?, ?, ?, 0)
+            """,
+            (user_id, questao_id, tipo_problema, clean_comment, now),
+        )
+        rep_id = cur.lastrowid
+        row = conn.execute("SELECT motivo_revisao FROM questoes WHERE id = ?", (questao_id,)).fetchone()
+        motivo_atual = (row["motivo_revisao"] or "").strip() if row else ""
+        tag_rep = f"Reportado por usuário: {tipo_problema}"
+        if tag_rep not in motivo_atual:
+            novo_motivo = f"{motivo_atual}; {tag_rep}" if motivo_atual else tag_rep
+        else:
+            novo_motivo = motivo_atual
+        conn.execute(
+            "UPDATE questoes SET revisao_pendente = 1, motivo_revisao = ? WHERE id = ?",
+            (novo_motivo, questao_id),
+        )
+        return rep_id
+
+
+def get_reportes_questao(questao_id: int) -> list:
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT r.id, r.tipo_problema, r.comentario, r.criado_em, r.resolvido, u.nome AS usuario_nome
+            FROM reportes_extracao r
+            JOIN usuarios u ON u.id = r.user_id
+            WHERE r.questao_id = ?
+            ORDER BY r.id DESC
+            """,
+            (questao_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
 
 
 def save_anotacao_disciplina(user_id: int, disciplina_id: str, conteudo: str):

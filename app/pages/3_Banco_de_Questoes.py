@@ -1,5 +1,6 @@
 import os
 import sys
+import html
 import json
 import time
 from datetime import datetime
@@ -13,6 +14,7 @@ if BASE_DIR not in sys.path:
 
 from app.db import (
     MOTIVOS_ERRO,
+    TIPOS_REPORTE_EXTRACAO,
     get_conn,
     load_edital,
     get_all_disciplinas,
@@ -20,6 +22,8 @@ from app.db import (
     save_explicacao_questao,
     update_caderno_erro,
     toggle_erro_resolvido,
+    save_reporte_extracao,
+    get_reportes_questao,
 )
 from app.utils.ui_theme import inject_theme, render_sidebar
 from app.utils.explainer import (
@@ -61,7 +65,7 @@ def load_questions_df(uid: int) -> pd.DataFrame:
             SELECT q.id, q.prova_id, q.numero, q.disciplina_id, q.bloco,
                    q.texto_base, q.enunciado, q.alternativas_json,
                    q.gabarito, q.anulada, q.imagens_json, q.pagina_pdf,
-                   q.explicacao_tecnica,
+                   q.explicacao_tecnica, q.revisao_pendente, q.motivo_revisao,
                    p.orgao, p.ano, p.banca, p.cargo, p.formato
             FROM questoes q
             JOIN provas p ON p.id = q.prova_id
@@ -101,7 +105,7 @@ def load_caderno_erros_df(uid: int) -> pd.DataFrame:
                    q.prova_id, q.numero, q.disciplina_id, q.bloco,
                    q.texto_base, q.enunciado, q.alternativas_json,
                    q.gabarito, q.anulada, q.imagens_json, q.pagina_pdf,
-                   q.explicacao_tecnica,
+                   q.explicacao_tecnica, q.revisao_pendente, q.motivo_revisao,
                    p.orgao, p.ano, p.banca, p.cargo, p.formato
             FROM caderno_erros ce
             JOIN questoes q ON q.id = ce.questao_id
@@ -194,7 +198,12 @@ with tab_treino:
 
     sel_status = fc5.selectbox("Status", ["Todas", "Não respondidas", "Somente erradas", "Somente acertadas"])
 
-    busca_q = st.text_input("🔎 Buscar palavra-chave no enunciado", placeholder="Ex: Carnot, NPSH, Mohr, martensita, NR-13...")
+    s_row1, s_row2 = st.columns([2.6, 1.4])
+    busca_q = s_row1.text_input("🔎 Buscar palavra-chave no enunciado", placeholder="Ex: Carnot, NPSH, Mohr, martensita, NR-13...")
+    sel_curadoria = s_row2.selectbox(
+        "Qualidade / Curadoria",
+        ["Todas as questões", "Somente validadas (sem pendência)", "Somente em revisão pendente"],
+    )
 
     df_f = df_all.copy()
     if sel_disc != "TODAS":
@@ -211,6 +220,10 @@ with tab_treino:
         df_f = df_f[df_f["acertou"] == 0]
     elif sel_status == "Somente acertadas":
         df_f = df_f[df_f["acertou"] == 1]
+    if sel_curadoria == "Somente validadas (sem pendência)":
+        df_f = df_f[df_f["revisao_pendente"].fillna(0) == 0]
+    elif sel_curadoria == "Somente em revisão pendente":
+        df_f = df_f[df_f["revisao_pendente"].fillna(0) == 1]
     if busca_q.strip():
         kw = busca_q.strip().lower()
         df_f = df_f[
@@ -260,10 +273,12 @@ with tab_treino:
         qrow = df_f.iloc[st.session_state["q_idx"]]
         qid = int(qrow["id"])
         alternativas = json.loads(qrow["alternativas_json"] or "{}")
-        imagens = json.loads(qrow["imagens_json"] or "[]")
+        imagens = list(dict.fromkeys(json.loads(qrow["imagens_json"] or "[]")))
         disc_nome = disc_name_map.get(qrow["disciplina_id"], qrow["disciplina_id"])
         banca_cls = "tag-cebraspe" if qrow["banca"] == "Cebraspe" else "tag-cesgranrio"
         anulada_pill = "<span class='tag-pill tag-anulada'>ANULADA</span>" if int(qrow["anulada"] or 0) else ""
+        em_revisao = bool(int(qrow["revisao_pendente"] or 0))
+        revisao_pill = "<span class='tag-pill tag-revisao'>⚠️ REVISÃO PENDENTE</span>" if em_revisao else ""
 
         with st.container(border=True):
             st.markdown(
@@ -274,21 +289,32 @@ with tab_treino:
                     <span class="tag-pill tag-disc">{disc_nome}</span>
                     <span style="color:#475569; font-weight:600;">Q{qrow['numero']} • {qrow['bloco'] or ''}</span>
                     {anulada_pill}
+                    {revisao_pill}
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
 
+            if em_revisao:
+                motivo_rev = (qrow["motivo_revisao"] or "Extração sinalizada na auditoria automática").strip()
+                st.warning(
+                    f"⚠️ **Questão em revisão técnica de extração (`revisao_pendente`):** {motivo_rev}. "
+                    f"Caso note alguma diferença em relação à prova original (pág. {qrow['pagina_pdf']}), use o botão **Reportar erro de extração** abaixo."
+                )
+
             if qrow["texto_base"] and str(qrow["texto_base"]).strip():
                 with st.expander("📄 Ver Texto-Base / Comando Associado", expanded=(len(str(qrow["texto_base"])) < 600)):
                     st.markdown(qrow["texto_base"])
 
-            for rel_img in imagens:
+            # Enunciado completo e uniforme (sem quebrar 1ª frase como título H4)
+            enunc_html = html.escape(str(qrow["enunciado"] or "").strip())
+            st.markdown(f"<div class='enunciado-box'>{enunc_html}</div>", unsafe_allow_html=True)
+
+            # Figuras deduplicadas com altura controlada
+            for rel_img in imagens[:2]:
                 abs_img = os.path.join(BASE_DIR, *rel_img.replace("\\", "/").split("/"))
                 if os.path.exists(abs_img):
-                    st.image(abs_img, caption=f"Figura extraída da prova original (pág. {qrow['pagina_pdf']})", width=520)
-
-            st.markdown(f"#### {qrow['enunciado']}")
+                    st.image(abs_img, caption=f"Figura extraída da prova original (pág. {qrow['pagina_pdf']})", width=500)
 
             if qrow["formato"] == "certo_errado":
                 opcoes = ["C", "E"]
@@ -305,7 +331,7 @@ with tab_treino:
                 key=f"radio_q_{user_id}_{qid}",
             )
 
-            act1, act2, act3 = st.columns([1.4, 1.7, 1.5])
+            act1, act2, act3, act4 = st.columns([1.3, 1.5, 1.3, 1.4])
             if act1.button("✅ Responder e Corrigir", key=f"btn_resp_{user_id}_{qid}", type="primary", width="stretch"):
                 if escolha is None:
                     st.warning("Selecione uma alternativa antes de corrigir.")
@@ -327,9 +353,35 @@ with tab_treino:
             if act2.button("💡 Explicação Passo a Passo", key=f"btn_exp_{user_id}_{qid}", width="stretch"):
                 st.session_state[f"show_exp_{user_id}_{qid}"] = True
 
-            if act3.button("📖 Revisar Teoria da Matéria", key=f"btn_teo_{user_id}_{qid}", width="stretch"):
+            if act3.button("📖 Revisar Teoria", key=f"btn_teo_{user_id}_{qid}", width="stretch"):
                 st.session_state["sala_disciplina_id"] = qrow["disciplina_id"]
                 st.switch_page("pages/2_Sala_de_Aula.py")
+
+            with act4.popover("🚩 Reportar erro", width="stretch"):
+                st.markdown("**Sinalizar erro de extração / gabarito**")
+                st.caption(f"Vinculado ao perfil **{active_user['nome']}** e à questão **#{qid}** (Q{qrow['numero']}).")
+                rep_tipo = st.selectbox(
+                    "Tipo do problema",
+                    options=TIPOS_REPORTE_EXTRACAO,
+                    key=f"rep_tipo_{user_id}_{qid}",
+                )
+                rep_obs = st.text_area(
+                    "Detalhes (opcional)",
+                    placeholder="Ex: Figura cortada à direita, alternativa (D) faltando...",
+                    height=75,
+                    key=f"rep_obs_{user_id}_{qid}",
+                )
+                if st.button("Enviar Reporte", type="primary", key=f"btn_send_rep_{user_id}_{qid}", width="stretch"):
+                    save_reporte_extracao(user_id, qid, rep_tipo, rep_obs)
+                    st.toast("Erro reportado e questão marcada em revisão pendente!", icon="🚩")
+                    st.rerun()
+
+                reportes_prev = get_reportes_questao(qid)
+                if reportes_prev:
+                    st.divider()
+                    st.caption(f"Reportes anteriores ({len(reportes_prev)}):")
+                    for rp in reportes_prev[:3]:
+                        st.caption(f"• **{rp['usuario_nome']}** ({str(rp['criado_em'])[:10]}): {rp['tipo_problema']}")
 
             fb = st.session_state.get(f"feedback_{user_id}_{qid}")
             if fb is None and pd.notna(qrow["resposta_usuario"]):
@@ -467,12 +519,16 @@ with tab_erros:
                         with st.expander("📄 Ver Texto-Base"):
                             st.markdown(erow["texto_base"])
 
-                    for rel_img in imgs:
+                    if int(erow["revisao_pendente"] or 0):
+                        st.warning(f"⚠️ **Em revisão de extração:** {erow['motivo_revisao'] or 'Sinalizada na auditoria'}")
+
+                    erow_enunc_html = html.escape(str(erow["enunciado"] or "").strip())
+                    st.markdown(f"<div class='enunciado-box'>{erow_enunc_html}</div>", unsafe_allow_html=True)
+
+                    for rel_img in list(dict.fromkeys(imgs))[:2]:
                         abs_img = os.path.join(BASE_DIR, *rel_img.replace("\\", "/").split("/"))
                         if os.path.exists(abs_img):
                             st.image(abs_img, width=480)
-
-                    st.markdown(f"**{erow['enunciado']}**")
 
                     # Diagnóstico do erro + Refazer lado a lado
                     col_refaz, col_diag = st.columns([1.35, 1.0])
@@ -578,7 +634,7 @@ with tab_simulado:
                 pool = df_erros_all[df_erros_all["resolvido"] == 0].copy()
                 modo_banca = "Revisão de Erros"
             else:
-                pool = df_all[df_all["anulada"] == 0].copy()
+                pool = df_all[(df_all["anulada"] == 0) & (df_all["revisao_pendente"].fillna(0) == 0)].copy()
                 if "Cebraspe" in sim_banca:
                     pool = pool[pool["banca"] == "Cebraspe"]
                     modo_banca = "Cebraspe"
@@ -634,11 +690,12 @@ with tab_simulado:
                     if q.get("texto_base"):
                         with st.expander("Texto-Base"):
                             st.markdown(q["texto_base"])
-                    for rel_img in imgs:
+                    sim_enunc_html = html.escape(str(q["enunciado"] or "").strip())
+                    st.markdown(f"<div class='enunciado-box'>{sim_enunc_html}</div>", unsafe_allow_html=True)
+                    for rel_img in list(dict.fromkeys(imgs))[:2]:
                         abs_img = os.path.join(BASE_DIR, *rel_img.replace("\\", "/").split("/"))
                         if os.path.exists(abs_img):
                             st.image(abs_img, width=480)
-                    st.markdown(q["enunciado"])
 
                     if q["formato"] == "certo_errado":
                         opts = ["BRANCO", "C", "E"]

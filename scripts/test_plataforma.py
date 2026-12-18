@@ -18,6 +18,8 @@ from app.db import (
     update_caderno_erro,
     save_anotacao_disciplina,
     get_anotacao_disciplina,
+    save_reporte_extracao,
+    get_reportes_questao,
     checkpoint_db,
 )
 from app.utils.pdf_generator import gerar_apostila_pdf, load_teoria
@@ -106,7 +108,25 @@ def test_multiuser_and_caderno_erros():
                 "SELECT resolvido FROM caderno_erros WHERE user_id = ? AND questao_id = ?", (tmp_uid, qid)
             ).fetchone()
         assert e_row3["resolvido"] == 1, "Caderno de Erros não marcou questão como superada ao acertar!"
-        print("   [OK] Isolamento multiusuário, PIN e ciclo completo do Caderno de Erros validados!")
+        # Testar reporte de erro de extração (sem poluir o banco permanente)
+        with get_conn() as conn:
+            orig_rev = conn.execute(
+                "SELECT revisao_pendente, motivo_revisao FROM questoes WHERE id = ?", (qid,)
+            ).fetchone()
+        rep_id = save_reporte_extracao(tmp_uid, qid, "Figura cortada, duplicada ou ausente", "Teste QA")
+        reps = get_reportes_questao(qid)
+        assert any(r["id"] == rep_id for r in reps), "Reporte não salvo corretamente"
+        with get_conn() as conn:
+            after_rev = conn.execute("SELECT revisao_pendente FROM questoes WHERE id = ?", (qid,)).fetchone()["revisao_pendente"]
+            assert after_rev == 1, "Reporte não marcou revisao_pendente = 1"
+            # Restaurar estado original da questão
+            conn.execute(
+                "UPDATE questoes SET revisao_pendente = ?, motivo_revisao = ? WHERE id = ?",
+                (orig_rev["revisao_pendente"], orig_rev["motivo_revisao"], qid),
+            )
+            conn.execute("DELETE FROM reportes_extracao WHERE id = ?", (rep_id,))
+
+        print("   [OK] Isolamento multiusuário, PIN, Caderno de Erros e Reporte de Extração validados!")
     finally:
         # Limpar usuário temporário (ON DELETE CASCADE limpa tudo dele!)
         with get_conn() as conn:

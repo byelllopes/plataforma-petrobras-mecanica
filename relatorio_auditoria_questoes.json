@@ -1,0 +1,237 @@
+{
+  "tag": "pos_saneamento",
+  "total_questoes": 465,
+  "questoes_ok": 453,
+  "questoes_com_problemas": 12,
+  "resumo_por_tipo_problema": {
+    "figura_citada_sem_imagem": 6,
+    "alternativa_E_engoliu_A,B,C,D": 3,
+    "alternativas_incompletas": 3,
+    "alternativa_A_engoliu_B": 2,
+    "alternativa_C_engoliu_D": 2,
+    "alternativa_E_muito_longa": 1,
+    "alternativa_B_engoliu_C": 1
+  },
+  "resumo_por_prova": {
+    "transpetro_2026_cesgranrio": {
+      "total": 69,
+      "ok": 65,
+      "com_problemas": 4
+    },
+    "transpetro_2023_cesgranrio": {
+      "total": 70,
+      "ok": 70,
+      "com_problemas": 0
+    },
+    "petrobras_2022_cebraspe_basicos": {
+      "total": 50,
+      "ok": 50,
+      "com_problemas": 0
+    },
+    "petrobras_2022_cebraspe_especifica": {
+      "total": 69,
+      "ok": 67,
+      "com_problemas": 2
+    },
+    "petrobras_2018_cesgranrio": {
+      "total": 70,
+      "ok": 69,
+      "com_problemas": 1
+    },
+    "transpetro_2018_cesgranrio": {
+      "total": 68,
+      "ok": 66,
+      "com_problemas": 2
+    },
+    "petrobras_2012_cesgranrio": {
+      "total": 69,
+      "ok": 66,
+      "com_problemas": 3
+    }
+  },
+  "detalhes_questoes_problematicas": [
+    {
+      "id": 374,
+      "prova_id": "transpetro_2026_cesgranrio",
+      "orgao": "Transpetro",
+      "ano": 2026,
+      "banca": "Cesgranrio",
+      "numero": 6,
+      "disciplina": "Língua Portuguesa",
+      "gabarito": "A",
+      "issues": [
+        "alternativa_E_engoliu_A,B,C,D"
+      ],
+      "enunciado_preview": "A partir do fragmento “um tempero artificial, mistura de esquecimento com saudade, que garante cor e sabor a situações que, quando vividas, "
+    },
+    {
+      "id": 400,
+      "prova_id": "transpetro_2026_cesgranrio",
+      "orgao": "Transpetro",
+      "ano": 2026,
+      "banca": "Cesgranrio",
+      "numero": 33,
+      "disciplina": "Termodinâmica",
+      "gabarito": "B",
+      "issues": [
+        "figura_citada_sem_imagem"
+      ],
+      "enunciado_preview": "Em ciclos de refrigeração, o trabalho exigido pelo compressor precisa ser minimizado, mesmo que o processo possa ser reversível internamente"
+    },
+    {
+      "id": 408,
+      "prova_id": "transpetro_2026_cesgranrio",
+      "orgao": "Transpetro",
+      "ano": 2026,
+      "banca": "Cesgranrio",
+      "numero": 41,
+      "disciplina": "Motores de Combustão Interna",
+      "gabarito": "C",
+      "issues": [
+        "figura_citada_sem_imagem"
+      ],
+      "enunciado_preview": "Uma máquina segue o ciclo Otto teórico. A substância de trabalho pode ser modelada como ar (gás perfeito). Na Figura a seguir, a admissão de"
+    },
+    {
+      "id": 410,
+      "prova_id": "transpetro_2026_cesgranrio",
+      "orgao": "Transpetro",
+      "ano": 2026,
+      "banca": "Cesgranrio",
+      "numero": 43,
+      "disciplina": "Resistência dos Materiais",
+      "gabarito": "C",
+      "issues": [
+        "figura_citada_sem_imagem"
+      ],
+      "enunciado_preview": "Na Figura a seguir, é mostrado o diagrama de momentos fletores de uma viga biapoiada na qual A e B representam os apoios da viga. D B C A An"
+    },
+    {
+      "id": 260,
+      "prova_id": "petrobras_2022_cebraspe_especifica",
+      "orgao": "Petrobras",
+      "ano": 2022,
+      "banca": "Cebraspe",
+      "numero": 61,
+      "disciplina": "Mecânica dos Fluidos",
+      "gabarito": "C",
+      "issues": [
+        "figura_citada_sem_imagem"
+      ],
+      "enunciado_preview": "A jusante de x = Le, o perfil de velocidade é constante, a tensão cisalhante na parede é constante e a pressão cai linearmente com x, tanto "
+    },
+    {
+      "id": 284,
+      "prova_id": "petrobras_2022_cebraspe_especifica",
+      "orgao": "Petrobras",
+      "ano": 2022,
+      "banca": "Cebraspe",
+      "numero": 85,
+      "disciplina": "Ciclos de Geração de Potência e Refrigeração",
+      "gabarito": "X",
+      "issues": [
+        "figura_citada_sem_imagem"
+      ],
+      "enunciado_preview": "O diagrama a seguir representa o ciclo Stirling ideal, no qual o calor é rejeitado pelo fluido de trabalho durante o processo a volume const"
+    },
+    {
+      "id": 526,
+      "prova_id": "petrobras_2018_cesgranrio",
+      "orgao": "Petrobras",
+      "ano": 2018,
+      "banca": "Cesgranrio",
+      "numero": 21,
+      "disciplina": "Elementos de Máquinas, END e Normas (Complementar Cesgranrio/Transpetro)",
+      "gabarito": "D",
+      "issues": [
+        "figura_citada_sem_imagem"
+      ],
+      "enunciado_preview": "A barra de seção variável mostrada na Figura abaixo está sujeita a uma força axial trativa F. 1 2 F F As tensões normais admissíveis e as se"
+    },
+    {
+      "id": 591,
+      "prova_id": "transpetro_2018_cesgranrio",
+      "orgao": "Transpetro",
+      "ano": 2018,
+      "banca": "Cesgranrio",
+      "numero": 16,
+      "disciplina": "Língua Inglesa",
+      "gabarito": "D",
+      "issues": [
+        "alternativa_E_engoliu_A,B,C,D",
+        "alternativa_E_muito_longa (584 chars)"
+      ],
+      "enunciado_preview": "In the fragments “some recent data suggests that as economic growth has picked up” (lines 47-48) and “Beijing has high ambitions for a much "
+    },
+    {
+      "id": 642,
+      "prova_id": "transpetro_2018_cesgranrio",
+      "orgao": "Transpetro",
+      "ano": 2018,
+      "banca": "Cesgranrio",
+      "numero": 68,
+      "disciplina": "Soldagem e Oxicorte",
+      "gabarito": "E",
+      "issues": [
+        "alternativa_E_engoliu_A,B,C,D"
+      ],
+      "enunciado_preview": "Na soldagem TIG, a corrente máxima, em amperes, que pode ser utilizada com uma tocha de grande porte é da ordem de"
+    },
+    {
+      "id": 680,
+      "prova_id": "petrobras_2012_cesgranrio",
+      "orgao": "Petrobras",
+      "ano": 2012,
+      "banca": "Cesgranrio",
+      "numero": 38,
+      "disciplina": "Resistência dos Materiais",
+      "gabarito": "D",
+      "issues": [
+        "alternativas_incompletas (faltam: C)",
+        "alternativa_B_engoliu_C"
+      ],
+      "enunciado_preview": "As tensões principais referentes ao estado plano de tensões ocorrente em um ponto de uma peça são as indicadas na figura. A tensão cisalhant"
+    },
+    {
+      "id": 687,
+      "prova_id": "petrobras_2012_cesgranrio",
+      "orgao": "Petrobras",
+      "ano": 2012,
+      "banca": "Cesgranrio",
+      "numero": 45,
+      "disciplina": "Elementos de Máquinas, END e Normas (Complementar Cesgranrio/Transpetro)",
+      "gabarito": "C",
+      "issues": [
+        "alternativas_incompletas (faltam: B,D,E)",
+        "alternativa_A_engoliu_B",
+        "alternativa_C_engoliu_D"
+      ],
+      "enunciado_preview": "O gráfico acima representa o diagrama p-v para o ciclo padrão a ar Brayton. Considerando para o ar k = 1,4, o rendimento η desse ciclo é esc"
+    },
+    {
+      "id": 689,
+      "prova_id": "petrobras_2012_cesgranrio",
+      "orgao": "Petrobras",
+      "ano": 2012,
+      "banca": "Cesgranrio",
+      "numero": 47,
+      "disciplina": "Elementos de Máquinas, END e Normas (Complementar Cesgranrio/Transpetro)",
+      "gabarito": "E",
+      "issues": [
+        "alternativas_incompletas (faltam: B,D,E)",
+        "alternativa_A_engoliu_B",
+        "alternativa_C_engoliu_D"
+      ],
+      "enunciado_preview": "O rendimento η do ciclo ideal de Rankine pode ser escrito em função do calor fornecido ao ciclo, qH, e do calor rejeitado, qL, como"
+    }
+  ],
+  "comparativo_antes_depois": {
+    "antes_total": 463,
+    "antes_ok": 433,
+    "antes_problemas": 30,
+    "depois_total": 465,
+    "depois_ok": 453,
+    "depois_revisao_pendente": 12,
+    "corrigidas_liquido": 18
+  }
+}
