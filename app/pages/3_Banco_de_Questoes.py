@@ -119,7 +119,15 @@ def load_caderno_erros_df(uid: int) -> pd.DataFrame:
     return df
 
 
-def render_explicacao_block(qrow, disc_nome: str, alternativas: dict, imagens: list, key_prefix: str):
+def get_explicacao_by_id(questao_id: int) -> str:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT explicacao_tecnica FROM questoes WHERE id = ?", (questao_id,)
+        ).fetchone()
+        return (row["explicacao_tecnica"] or "").strip() if row else ""
+
+
+def render_explicacao_block(qrow, disc_nome: str, alternativas: dict, imagens: list, key_prefix: str, active_uid: int):
     qid = int(qrow["id"])
     q_dict = {
         "id": qid,
@@ -136,9 +144,11 @@ def render_explicacao_block(qrow, disc_nome: str, alternativas: dict, imagens: l
         "anulada": int(qrow["anulada"] or 0),
         "imagens": imagens,
     }
-    if qrow["explicacao_tecnica"] and str(qrow["explicacao_tecnica"]).strip():
-        st.success("🤖 **Resolução Detalhada Salva (Gemini IA)**")
-        st.markdown(qrow["explicacao_tecnica"])
+    # Buscar explicação estritamente pelo questao_id atual (nunca de outra questão)
+    explicacao_atual = get_explicacao_by_id(qid)
+    if explicacao_atual:
+        st.success(f"🤖 **Resolução Detalhada Salva (Gemini IA) — Q{qrow['numero']} ({qrow['orgao']} {qrow['ano']})**")
+        st.markdown(explicacao_atual)
     else:
         st.markdown(gerar_explicacao_offline(q_dict, disc_nome))
 
@@ -150,6 +160,12 @@ def render_explicacao_block(qrow, disc_nome: str, alternativas: dict, imagens: l
                 try:
                     ai_text = gerar_explicacao_gemini(q_dict, disc_nome)
                     save_explicacao_questao(qid, ai_text)
+                    # Preservar estritamente a questão atual e manter a explicação aberta após o rerun
+                    st.session_state["q_selected_id"] = qid
+                    if key_prefix.startswith("treino_"):
+                        st.session_state[f"show_exp_{active_uid}_{qid}"] = True
+                    else:
+                        st.session_state[f"show_eexp_{active_uid}_{qid}"] = True
                     st.toast("Resolução gerada e salva em cache no SQLite!", icon="✨")
                     st.rerun()
                 except Exception as e:
@@ -188,21 +204,30 @@ with tab_treino:
         format_func=lambda x: "Todas as Disciplinas" if x == "TODAS" else f"{disc_name_map.get(x, x)}",
     )
     bancas_opts = ["Todas"] + sorted(df_all["banca"].dropna().unique().tolist())
-    sel_banca = fc2.selectbox("Banca", bancas_opts)
+    sel_banca = fc2.selectbox("Banca", bancas_opts, key="q_filter_banca")
 
     orgaos_opts = ["Todos"] + sorted(df_all["orgao"].dropna().unique().tolist())
-    sel_orgao = fc3.selectbox("Órgão", orgaos_opts)
+    sel_orgao = fc3.selectbox("Órgão", orgaos_opts, key="q_filter_orgao")
 
     anos_opts = ["Todos"] + sorted(df_all["ano"].dropna().unique().tolist(), reverse=True)
-    sel_ano = fc4.selectbox("Ano", anos_opts)
+    sel_ano = fc4.selectbox("Ano", anos_opts, key="q_filter_ano")
 
-    sel_status = fc5.selectbox("Status", ["Todas", "Não respondidas", "Somente erradas", "Somente acertadas"])
+    sel_status = fc5.selectbox(
+        "Status",
+        ["Todas", "Não respondidas", "Somente erradas", "Somente acertadas"],
+        key="q_filter_status",
+    )
 
     s_row1, s_row2 = st.columns([2.6, 1.4])
-    busca_q = s_row1.text_input("🔎 Buscar palavra-chave no enunciado", placeholder="Ex: Carnot, NPSH, Mohr, martensita, NR-13...")
+    busca_q = s_row1.text_input(
+        "🔎 Buscar palavra-chave no enunciado",
+        placeholder="Ex: Carnot, NPSH, Mohr, martensita, NR-13...",
+        key="q_filter_busca",
+    )
     sel_curadoria = s_row2.selectbox(
         "Qualidade / Curadoria",
         ["Todas as questões", "Somente validadas (sem pendência)", "Somente em revisão pendente"],
+        key="q_filter_curadoria",
     )
 
     df_f = df_all.copy()
@@ -238,40 +263,63 @@ with tab_treino:
         st.warning("Nenhuma questão corresponde a esses filtros. Amplie a seleção acima.")
     else:
         df_f = df_f.reset_index(drop=True)
-        nav1, nav2, nav3, nav4 = st.columns([1, 2.5, 1, 1.5])
-        if "q_idx" not in st.session_state:
-            st.session_state["q_idx"] = 0
-        if st.session_state["q_idx"] >= total_f:
-            st.session_state["q_idx"] = 0
+        filtered_ids = df_f["id"].astype(int).tolist()
 
+        # Sincronizar posição pelo questao_id selecionado (preserva exatamente a questão após qualquer rerun)
+        sel_qid = st.session_state.get("q_selected_id")
+        if sel_qid in filtered_ids:
+            cur_idx = filtered_ids.index(sel_qid)
+        else:
+            cur_idx = int(st.session_state.get("q_idx", 0))
+            if cur_idx < 0 or cur_idx >= total_f:
+                cur_idx = 0
+            st.session_state["q_selected_id"] = filtered_ids[cur_idx]
+        st.session_state["q_idx"] = cur_idx
+
+        # Manter o number_input sincronizado com cur_idx sem forçar volta para Q1
+        if st.session_state.get("q_nav_input") != cur_idx + 1:
+            st.session_state["q_nav_input"] = cur_idx + 1
+
+        def _on_nav_input_change():
+            new_pos = int(st.session_state.get("q_nav_input", 1)) - 1
+            new_pos = max(0, min(total_f - 1, new_pos))
+            st.session_state["q_idx"] = new_pos
+            st.session_state["q_selected_id"] = filtered_ids[new_pos]
+
+        nav1, nav2, nav3, nav4 = st.columns([1, 2.5, 1, 1.5])
         if nav1.button("⬅️ Anterior", width="stretch"):
-            st.session_state["q_idx"] = max(0, st.session_state["q_idx"] - 1)
+            new_pos = max(0, cur_idx - 1)
+            st.session_state["q_idx"] = new_pos
+            st.session_state["q_selected_id"] = filtered_ids[new_pos]
+            st.session_state["q_nav_input"] = new_pos + 1
             st.rerun()
 
-        picked_idx = nav2.number_input(
+        nav2.number_input(
             f"Ir para questão (1 a {total_f})",
             min_value=1,
             max_value=total_f,
-            value=st.session_state["q_idx"] + 1,
             step=1,
+            key="q_nav_input",
+            on_change=_on_nav_input_change,
             label_visibility="collapsed",
         )
-        if picked_idx - 1 != st.session_state["q_idx"]:
-            st.session_state["q_idx"] = picked_idx - 1
-            st.rerun()
 
         if nav3.button("Próxima ➡️", width="stretch"):
-            st.session_state["q_idx"] = min(total_f - 1, st.session_state["q_idx"] + 1)
+            new_pos = min(total_f - 1, cur_idx + 1)
+            st.session_state["q_idx"] = new_pos
+            st.session_state["q_selected_id"] = filtered_ids[new_pos]
+            st.session_state["q_nav_input"] = new_pos + 1
             st.rerun()
 
         nav4.markdown(
             f"<div style='text-align:right; padding-top:6px; font-weight:600; color:#475569;'>"
-            f"Questão {st.session_state['q_idx'] + 1} de {total_f}</div>",
+            f"Questão {cur_idx + 1} de {total_f}</div>",
             unsafe_allow_html=True,
         )
 
-        qrow = df_f.iloc[st.session_state["q_idx"]]
+        qrow = df_f.iloc[cur_idx]
         qid = int(qrow["id"])
+        st.session_state["q_selected_id"] = qid
         alternativas = json.loads(qrow["alternativas_json"] or "{}")
         imagens = list(dict.fromkeys(json.loads(qrow["imagens_json"] or "[]")))
         disc_nome = disc_name_map.get(qrow["disciplina_id"], qrow["disciplina_id"])
@@ -405,7 +453,7 @@ with tab_treino:
 
             if st.session_state.get(f"show_exp_{user_id}_{qid}"):
                 st.divider()
-                render_explicacao_block(qrow, disc_nome, alternativas, imagens, f"treino_{user_id}")
+                render_explicacao_block(qrow, disc_nome, alternativas, imagens, f"treino_{user_id}", user_id)
 
 # =====================================================================
 # ABA 2: CADERNO DE ERROS AUTOMÁTICO (INDIVIDUAL POR USUÁRIO)
@@ -598,7 +646,7 @@ with tab_erros:
 
                     if st.session_state.get(f"show_eexp_{user_id}_{qid}"):
                         st.divider()
-                        render_explicacao_block(erow, d_nome, alts, imgs, f"erro_{user_id}")
+                        render_explicacao_block(erow, d_nome, alts, imgs, f"erro_{user_id}", user_id)
 
 # =====================================================================
 # ABA 3: MODO SIMULADO OFICIAL CRONOMETRADO (POR USUÁRIO)
