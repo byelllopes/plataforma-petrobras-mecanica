@@ -16,6 +16,7 @@ from app.db import (
     MOTIVOS_ERRO,
     TIPOS_REPORTE_EXTRACAO,
     get_conn,
+    get_concurso_info,
     load_edital,
     get_all_disciplinas,
     save_resposta,
@@ -25,15 +26,17 @@ from app.db import (
     save_reporte_extracao,
     get_reportes_questao,
 )
-from app.utils.ui_theme import inject_theme, render_sidebar
+from app.utils.ui_theme import inject_theme, render_sidebar, get_active_concurso_id
 from app.utils.explainer import (
     gerar_explicacao_offline,
     gerar_explicacao_gemini,
     resolve_gemini_api_key,
 )
 
+PORTUGUES_SHARED_IDS = ("portugues", "sefaz_lingua_portuguesa")
+
 st.set_page_config(
-    page_title="Banco de Questões, Erros & Simulados • Petrobras Mecânica",
+    page_title="Banco de Questões, Erros & Simulados",
     page_icon="🎯",
     layout="wide",
 )
@@ -41,37 +44,73 @@ st.set_page_config(
 inject_theme()
 active_user = render_sidebar()
 user_id = active_user["id"]
+concurso_id = get_active_concurso_id()
+cinfo = get_concurso_info(concurso_id)
+is_sefaz = (concurso_id == "sefaz_ba")
 
-edital = load_edital()
-disciplinas = get_all_disciplinas(edital)
+edital = load_edital(concurso_id)
+disciplinas = get_all_disciplinas(edital, concurso_id)
 disc_name_map = {d["id"]: d["nome"] for d in disciplinas}
+if "portugues" not in disc_name_map:
+    disc_name_map["portugues"] = "Língua Portuguesa (Compartilhada)"
+if "sefaz_lingua_portuguesa" not in disc_name_map:
+    disc_name_map["sefaz_lingua_portuguesa"] = "Língua Portuguesa (SEFAZ-BA)"
 
-st.markdown(
-    f"""
-    <div class="hero-banner">
-        <div class="hero-badge">BANCO OFICIAL PYMUPDF • CEBRASPE & CESGRANRIO • PERFIL: {active_user['nome'].upper()}</div>
-        <h1>🎯 Banco de Questões, Caderno de Erros & Simulados</h1>
-        <p>Filtre por disciplina, banca, órgão e ano. Toda questão errada entra automaticamente no seu <b>Caderno de Erros</b> individual para você diagnosticar o motivo e refazer até acertar.</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
+if is_sefaz:
+    st.markdown(
+        f"""
+        <div class="hero-banner sefaz">
+            <div class="hero-badge">BANCO DE QUESTÕES • SEFAZ-BA & ACERVO COMPARTILHADO • PERFIL: {active_user['nome'].upper()}</div>
+            <h1>🎯 Banco de Questões, Caderno de Erros & Simulados — SEFAZ-BA</h1>
+            <p>Questões filtradas para <b>SEFAZ-BA</b>, com opção para aproveitar o acervo compartilhado de <b>Língua Portuguesa</b> (Cebraspe e Cesgranrio), correção imediata, explicação passo a passo (Offline ou Gemini IA) e Caderno de Erros individual.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        f"""
+        <div class="hero-banner">
+            <div class="hero-badge">BANCO OFICIAL PYMUPDF • CEBRASPE & CESGRANRIO • PERFIL: {active_user['nome'].upper()}</div>
+            <h1>🎯 Banco de Questões, Caderno de Erros & Simulados</h1>
+            <p>Filtre por disciplina, banca, órgão e ano. Toda questão errada entra automaticamente no seu <b>Caderno de Erros</b> individual para você diagnosticar o motivo e refazer até acertar.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# Checkbox opcional para compartilhar questões de Língua Portuguesa entre os dois concursos
+incluir_port_comp = st.checkbox(
+    "Incluir questões compartilhadas de Língua Portuguesa",
+    value=is_sefaz,
+    key=f"q_incluir_port_comp_{concurso_id}",
+    help="Quando marcado, inclui as questões oficiais de Língua Portuguesa do acervo compartilhado nos dois concursos (sem misturar matérias específicas).",
 )
 
 
-def load_questions_df(uid: int) -> pd.DataFrame:
+def load_questions_df(uid: int, cid: str, include_shared_port: bool) -> pd.DataFrame:
+    if include_shared_port:
+        where_clause = "(q.concurso_id = ? OR q.disciplina_id IN ('portugues', 'sefaz_lingua_portuguesa'))"
+        params = (cid,)
+    else:
+        where_clause = "q.concurso_id = ?"
+        params = (cid,)
+
     with get_conn() as conn:
         df = pd.read_sql_query(
-            """
-            SELECT q.id, q.prova_id, q.numero, q.disciplina_id, q.bloco,
+            f"""
+            SELECT q.id, q.concurso_id, q.prova_id, q.numero, q.disciplina_id, q.bloco,
                    q.texto_base, q.enunciado, q.alternativas_json,
                    q.gabarito, q.anulada, q.imagens_json, q.pagina_pdf,
                    q.explicacao_tecnica, q.revisao_pendente, q.motivo_revisao,
                    p.orgao, p.ano, p.banca, p.cargo, p.formato
             FROM questoes q
             JOIN provas p ON p.id = q.prova_id
+            WHERE {where_clause}
             ORDER BY p.ano DESC, p.banca, q.numero ASC
             """,
             conn,
+            params=params,
         )
         last_resp = pd.read_sql_query(
             """
@@ -87,7 +126,7 @@ def load_questions_df(uid: int) -> pd.DataFrame:
             conn,
             params=(uid,),
         )
-    if not last_resp.empty:
+    if not last_resp.empty and not df.empty:
         df = df.merge(last_resp, left_on="id", right_on="questao_id", how="left")
     else:
         df["resposta_usuario"] = None
@@ -96,13 +135,18 @@ def load_questions_df(uid: int) -> pd.DataFrame:
     return df
 
 
-def load_caderno_erros_df(uid: int) -> pd.DataFrame:
+def load_caderno_erros_df(uid: int, cid: str, include_shared_port: bool) -> pd.DataFrame:
+    if include_shared_port:
+        where_clause = "ce.user_id = ? AND (q.concurso_id = ? OR q.disciplina_id IN ('portugues', 'sefaz_lingua_portuguesa'))"
+    else:
+        where_clause = "ce.user_id = ? AND q.concurso_id = ?"
+
     with get_conn() as conn:
         df = pd.read_sql_query(
-            """
+            f"""
             SELECT ce.questao_id AS id, ce.motivo_erro, ce.observacao, ce.vezes_errou,
                    ce.resolvido, ce.ultimo_erro_em, ce.resolvido_em,
-                   q.prova_id, q.numero, q.disciplina_id, q.bloco,
+                   q.concurso_id, q.prova_id, q.numero, q.disciplina_id, q.bloco,
                    q.texto_base, q.enunciado, q.alternativas_json,
                    q.gabarito, q.anulada, q.imagens_json, q.pagina_pdf,
                    q.explicacao_tecnica, q.revisao_pendente, q.motivo_revisao,
@@ -110,11 +154,11 @@ def load_caderno_erros_df(uid: int) -> pd.DataFrame:
             FROM caderno_erros ce
             JOIN questoes q ON q.id = ce.questao_id
             JOIN provas p ON p.id = q.prova_id
-            WHERE ce.user_id = ?
+            WHERE {where_clause}
             ORDER BY ce.resolvido ASC, ce.ultimo_erro_em DESC
             """,
             conn,
-            params=(uid,),
+            params=(uid, cid),
         )
     return df
 
@@ -171,11 +215,11 @@ def render_explicacao_block(qrow, disc_nome: str, alternativas: dict, imagens: l
                 except Exception as e:
                     st.error(f"Falha ao chamar Gemini API: {e}")
     else:
-        st.caption("💡 Quer resolução algébrica gerada por IA? Cole sua chave gratuita no campo **Sua GEMINI_API_KEY (opcional)** na barra lateral.")
+        st.caption("💡 Quer resolução gerada por IA? Cole sua chave gratuita no campo **Sua GEMINI_API_KEY (opcional)** na barra lateral.")
 
 
-df_all = load_questions_df(user_id)
-df_erros_all = load_caderno_erros_df(user_id)
+df_all = load_questions_df(user_id, concurso_id, incluir_port_comp)
+df_erros_all = load_caderno_erros_df(user_id, concurso_id, incluir_port_comp)
 n_erros_pend = int((df_erros_all["resolvido"] == 0).sum()) if not df_erros_all.empty else 0
 
 tab_treino, tab_erros, tab_simulado, tab_hist = st.tabs(
@@ -192,26 +236,34 @@ tab_treino, tab_erros, tab_simulado, tab_hist = st.tabs(
 # =====================================================================
 with tab_treino:
     pref_disc = st.session_state.pop("filtro_disciplina_questoes", None)
-    if pref_disc:
+    disc_opts = ["TODAS"] + [d["id"] for d in disciplinas]
+    if pref_disc and pref_disc in disc_opts:
         st.session_state["q_filter_disc"] = pref_disc
 
+    # Sanitizar filtros salvos na sessão ao trocar de concurso ou alternar checkbox
+    bancas_opts = ["Todas"] + sorted(df_all["banca"].dropna().unique().tolist())
+    orgaos_opts = ["Todos"] + sorted(df_all["orgao"].dropna().unique().tolist())
+    anos_opts = ["Todos"] + sorted(df_all["ano"].dropna().unique().tolist(), reverse=True)
+
+    if st.session_state.get("q_filter_disc") not in disc_opts:
+        st.session_state["q_filter_disc"] = "TODAS"
+    if st.session_state.get("q_filter_banca") not in bancas_opts:
+        st.session_state["q_filter_banca"] = "Todas"
+    if st.session_state.get("q_filter_orgao") not in orgaos_opts:
+        st.session_state["q_filter_orgao"] = "Todos"
+    if st.session_state.get("q_filter_ano") not in anos_opts:
+        st.session_state["q_filter_ano"] = "Todos"
+
     fc1, fc2, fc3, fc4, fc5 = st.columns([2.1, 1.1, 1.1, 0.9, 1.2])
-    disc_opts = ["TODAS"] + [d["id"] for d in disciplinas]
     sel_disc = fc1.selectbox(
         "Disciplina",
         options=disc_opts,
         key="q_filter_disc",
         format_func=lambda x: "Todas as Disciplinas" if x == "TODAS" else f"{disc_name_map.get(x, x)}",
     )
-    bancas_opts = ["Todas"] + sorted(df_all["banca"].dropna().unique().tolist())
     sel_banca = fc2.selectbox("Banca", bancas_opts, key="q_filter_banca")
-
-    orgaos_opts = ["Todos"] + sorted(df_all["orgao"].dropna().unique().tolist())
     sel_orgao = fc3.selectbox("Órgão", orgaos_opts, key="q_filter_orgao")
-
-    anos_opts = ["Todos"] + sorted(df_all["ano"].dropna().unique().tolist(), reverse=True)
     sel_ano = fc4.selectbox("Ano", anos_opts, key="q_filter_ano")
-
     sel_status = fc5.selectbox(
         "Status",
         ["Todas", "Não respondidas", "Somente erradas", "Somente acertadas"],
@@ -221,7 +273,7 @@ with tab_treino:
     s_row1, s_row2 = st.columns([2.6, 1.4])
     busca_q = s_row1.text_input(
         "🔎 Buscar palavra-chave no enunciado",
-        placeholder="Ex: Carnot, NPSH, Mohr, martensita, NR-13...",
+        placeholder="Ex: crase, regência, ICMS, CTN..." if is_sefaz else "Ex: Carnot, NPSH, Mohr, martensita, NR-13...",
         key="q_filter_busca",
     )
     sel_curadoria = s_row2.selectbox(
@@ -232,7 +284,10 @@ with tab_treino:
 
     df_f = df_all.copy()
     if sel_disc != "TODAS":
-        df_f = df_f[df_f["disciplina_id"] == sel_disc]
+        if sel_disc in PORTUGUES_SHARED_IDS and incluir_port_comp:
+            df_f = df_f[df_f["disciplina_id"].isin(PORTUGUES_SHARED_IDS)]
+        else:
+            df_f = df_f[df_f["disciplina_id"] == sel_disc]
     if sel_banca != "Todas":
         df_f = df_f[df_f["banca"] == sel_banca]
     if sel_orgao != "Todos":
@@ -260,7 +315,13 @@ with tab_treino:
     st.markdown(f"**{total_f} questões encontradas** com os filtros aplicados.")
 
     if total_f == 0:
-        st.warning("Nenhuma questão corresponde a esses filtros. Amplie a seleção acima.")
+        if is_sefaz and not incluir_port_comp:
+            st.info(
+                "Ainda não há provas específicas da SEFAZ-BA cadastradas no banco local. "
+                "Marque o checkbox **'Incluir questões compartilhadas de Língua Portuguesa'** acima para treinar imediatamente com as **79 questões oficiais de Português** (Cebraspe e Cesgranrio)!"
+            )
+        else:
+            st.warning("Nenhuma questão corresponde a esses filtros. Amplie a seleção acima.")
     else:
         df_f = df_f.reset_index(drop=True)
         filtered_ids = df_f["id"].astype(int).tolist()
@@ -347,18 +408,16 @@ with tab_treino:
                 motivo_rev = (qrow["motivo_revisao"] or "Extração sinalizada na auditoria automática").strip()
                 st.warning(
                     f"⚠️ **Questão em revisão técnica de extração (`revisao_pendente`):** {motivo_rev}. "
-                    f"Caso note alguma diferença em relação à prova original (pág. {qrow['pagina_pdf']}), use o botão **Reportar erro de extração** abaixo."
+                    f"Caso note alguma diferença em relação à prova original (pág. {qrow['pagina_pdf']}), use o botão **Reportar erro** abaixo."
                 )
 
             if qrow["texto_base"] and str(qrow["texto_base"]).strip():
                 with st.expander("📄 Ver Texto-Base / Comando Associado", expanded=(len(str(qrow["texto_base"])) < 600)):
                     st.markdown(qrow["texto_base"])
 
-            # Enunciado completo e uniforme (sem quebrar 1ª frase como título H4)
             enunc_html = html.escape(str(qrow["enunciado"] or "").strip())
             st.markdown(f"<div class='enunciado-box'>{enunc_html}</div>", unsafe_allow_html=True)
 
-            # Figuras deduplicadas com altura controlada
             for rel_img in imagens[:2]:
                 abs_img = os.path.join(BASE_DIR, *rel_img.replace("\\", "/").split("/"))
                 if os.path.exists(abs_img):
@@ -402,7 +461,12 @@ with tab_treino:
                 st.session_state[f"show_exp_{user_id}_{qid}"] = True
 
             if act3.button("📖 Revisar Teoria", key=f"btn_teo_{user_id}_{qid}", width="stretch"):
-                st.session_state["sala_disciplina_id"] = qrow["disciplina_id"]
+                target_disc = (
+                    "sefaz_lingua_portuguesa"
+                    if (is_sefaz and qrow["disciplina_id"] == "portugues")
+                    else qrow["disciplina_id"]
+                )
+                st.session_state["sala_disciplina_id"] = target_disc
                 st.switch_page("pages/2_Sala_de_Aula.py")
 
             with act4.popover("🚩 Reportar erro", width="stretch"):
@@ -456,10 +520,10 @@ with tab_treino:
                 render_explicacao_block(qrow, disc_nome, alternativas, imagens, f"treino_{user_id}", user_id)
 
 # =====================================================================
-# ABA 2: CADERNO DE ERROS AUTOMÁTICO (INDIVIDUAL POR USUÁRIO)
+# ABA 2: CADERNO DE ERROS AUTOMÁTICO (INDIVIDUAL POR USUÁRIO E CONCURSO)
 # =====================================================================
 with tab_erros:
-    st.subheader(f"📕 Caderno de Erros Automático — {active_user['nome']}")
+    st.subheader(f"📕 Caderno de Erros Automático — {active_user['nome']} ({cinfo['nome']})")
     st.caption(
         "Todas as questões respondidas incorretamente no Modo Treino ou nos Simulados aparecem aqui automaticamente. "
         "Classifique o motivo do erro, registre sua lição aprendida e refaça cada questão até acertar!"
@@ -467,7 +531,7 @@ with tab_erros:
 
     if df_erros_all.empty:
         st.success(
-            "🎉 Seu Caderno de Erros está vazio no momento! "
+            "🎉 Seu Caderno de Erros está vazio para este concurso no momento! "
             "À medida que você responder questões e simulados, qualquer erro será catalogado automaticamente aqui para revisão cirúrgica."
         )
     else:
@@ -482,7 +546,6 @@ with tab_erros:
         ek3.metric("Total Catalogado", n_total_err)
         ek4.metric("Motivo Mais Frequente", top_motivo)
 
-        # Gráfico diagnóstico dos motivos de erro
         with st.expander("📊 Diagnóstico de Causas de Erro", expanded=(n_total_err >= 2)):
             g1, g2 = st.columns(2)
             df_m = df_erros_all["motivo_erro"].value_counts().reset_index()
@@ -505,17 +568,16 @@ with tab_erros:
             fig_d.update_layout(height=260, margin=dict(l=10, r=20, t=35, b=10))
             g2.plotly_chart(fig_d, width="stretch")
 
-        # Filtros do Caderno de Erros
         ef1, ef2, ef3 = st.columns([1.2, 1.8, 1.4])
-        err_status_sel = ef1.selectbox("Situação", ["Somente Pendentes", "Somente Superados", "Todos"], key="err_status_sel")
+        err_status_sel = ef1.selectbox("Situação", ["Somente Pendentes", "Somente Superados", "Todos"], key=f"err_status_{concurso_id}")
         err_disc_opts = ["TODAS"] + sorted(df_erros_all["disciplina_id"].unique().tolist())
         err_disc_sel = ef2.selectbox(
             "Disciplina",
             options=err_disc_opts,
             format_func=lambda x: "Todas" if x == "TODAS" else disc_name_map.get(x, x),
-            key="err_disc_sel",
+            key=f"err_disc_{concurso_id}",
         )
-        err_motivo_sel = ef3.selectbox("Motivo do Erro", ["Todos"] + MOTIVOS_ERRO, key="err_motivo_sel")
+        err_motivo_sel = ef3.selectbox("Motivo do Erro", ["Todos"] + MOTIVOS_ERRO, key=f"err_mot_{concurso_id}")
 
         df_ef = df_erros_all.copy()
         if err_status_sel == "Somente Pendentes":
@@ -578,7 +640,6 @@ with tab_erros:
                         if os.path.exists(abs_img):
                             st.image(abs_img, width=480)
 
-                    # Diagnóstico do erro + Refazer lado a lado
                     col_refaz, col_diag = st.columns([1.35, 1.0])
 
                     with col_refaz:
@@ -649,15 +710,15 @@ with tab_erros:
                         render_explicacao_block(erow, d_nome, alts, imgs, f"erro_{user_id}", user_id)
 
 # =====================================================================
-# ABA 3: MODO SIMULADO OFICIAL CRONOMETRADO (POR USUÁRIO)
+# ABA 3: MODO SIMULADO OFICIAL CRONOMETRADO (POR USUÁRIO E CONCURSO)
 # =====================================================================
 with tab_simulado:
-    sim_active_key = f"sim_active_{user_id}"
+    sim_active_key = f"sim_active_{concurso_id}_{user_id}"
     if sim_active_key not in st.session_state:
         st.session_state[sim_active_key] = False
 
     if not st.session_state[sim_active_key]:
-        st.subheader(f"⚙️ Configurar Novo Simulado ({active_user['nome']})")
+        st.subheader(f"⚙️ Configurar Novo Simulado ({active_user['nome']} • {cinfo['nome']})")
         sc1, sc2, sc3 = st.columns([1.5, 1.1, 1.1])
         sim_banca = sc1.selectbox(
             "Estilo de Banca / Fonte",
@@ -667,17 +728,24 @@ with tab_simulado:
                 "Misto (Todas as Bancas)",
                 f"Somente Erros Pendentes do Meu Caderno ({n_erros_pend})",
             ],
+            key=f"sim_banca_{concurso_id}",
         )
-        sim_qtd = sc2.selectbox("Quantidade de Questões", [10, 20, 30, 50, 70], index=1)
-        sim_nome = sc3.text_input("Nome do Simulado", value=f"Simulado {active_user['nome']} {datetime.now().strftime('%d/%m %H:%M')}")
+        sim_qtd = sc2.selectbox("Quantidade de Questões", [10, 20, 30, 50, 70], index=1, key=f"sim_qtd_{concurso_id}")
+        sim_nome = sc3.text_input(
+            "Nome do Simulado",
+            value=f"Simulado {cinfo['sigla'].split('•')[0].strip()} {active_user['nome']} {datetime.now().strftime('%d/%m %H:%M')}",
+            key=f"sim_nome_{concurso_id}",
+        )
 
+        avail_sim_discs = sorted(df_all["disciplina_id"].dropna().unique().tolist())
         sim_discs = st.multiselect(
-            "Disciplinas (deixe vazio para incluir todas de Conhecimentos Específicos)",
-            options=[d["id"] for d in disciplinas],
+            "Disciplinas (deixe vazio para incluir todo o pool disponível)",
+            options=avail_sim_discs,
             format_func=lambda x: disc_name_map.get(x, x),
+            key=f"sim_discs_{concurso_id}",
         )
 
-        if st.button("🚀 Iniciar Simulado Cronometrado", type="primary"):
+        if st.button("🚀 Iniciar Simulado Cronometrado", type="primary", key=f"btn_start_sim_{concurso_id}"):
             if "Caderno" in sim_banca:
                 pool = df_erros_all[df_erros_all["resolvido"] == 0].copy()
                 modo_banca = "Revisão de Erros"
@@ -694,7 +762,7 @@ with tab_simulado:
 
             if sim_discs:
                 pool = pool[pool["disciplina_id"].isin(sim_discs)]
-            elif "Caderno" not in sim_banca:
+            elif (not is_sefaz) and ("Caderno" not in sim_banca):
                 pool = pool[~pool["disciplina_id"].isin(["portugues", "ingles"])]
 
             if pool.empty:
@@ -702,17 +770,17 @@ with tab_simulado:
             else:
                 sample = pool.sample(n=min(sim_qtd, len(pool)), random_state=int(time.time()) % 100000).reset_index(drop=True)
                 st.session_state[sim_active_key] = True
-                st.session_state[f"sim_questions_{user_id}"] = sample.to_dict("records")
-                st.session_state[f"sim_answers_{user_id}"] = {}
-                st.session_state[f"sim_start_ts_{user_id}"] = time.time()
-                st.session_state[f"sim_meta_{user_id}"] = {"nome": sim_nome, "modo_banca": modo_banca}
-                st.session_state[f"sim_result_{user_id}"] = None
+                st.session_state[f"sim_questions_{concurso_id}_{user_id}"] = sample.to_dict("records")
+                st.session_state[f"sim_answers_{concurso_id}_{user_id}"] = {}
+                st.session_state[f"sim_start_ts_{concurso_id}_{user_id}"] = time.time()
+                st.session_state[f"sim_meta_{concurso_id}_{user_id}"] = {"nome": sim_nome, "modo_banca": modo_banca}
+                st.session_state[f"sim_result_{concurso_id}_{user_id}"] = None
                 st.rerun()
 
     else:
-        sim_qs = st.session_state[f"sim_questions_{user_id}"]
-        sim_meta = st.session_state[f"sim_meta_{user_id}"]
-        elapsed = int(time.time() - st.session_state[f"sim_start_ts_{user_id}"])
+        sim_qs = st.session_state[f"sim_questions_{concurso_id}_{user_id}"]
+        sim_meta = st.session_state[f"sim_meta_{concurso_id}_{user_id}"]
+        elapsed = int(time.time() - st.session_state[f"sim_start_ts_{concurso_id}_{user_id}"])
         mins, secs = divmod(elapsed, 60)
 
         h1, h2, h3 = st.columns([3, 1.2, 1.2])
@@ -720,10 +788,10 @@ with tab_simulado:
         h2.metric("Tempo Decorrido", f"{mins:02d}:{secs:02d}")
         if h3.button("❌ Cancelar Simulado", width="stretch"):
             st.session_state[sim_active_key] = False
-            st.session_state[f"sim_result_{user_id}"] = None
+            st.session_state[f"sim_result_{concurso_id}_{user_id}"] = None
             st.rerun()
 
-        if st.session_state.get(f"sim_result_{user_id}") is None:
+        if st.session_state.get(f"sim_result_{concurso_id}_{user_id}") is None:
             st.info(
                 "No estilo **Cebraspe**, você pode selecionar **'Deixar em branco'** para não sofrer penalidade de -1 ponto por erro. "
                 "Qualquer questão errada entrará automaticamente no seu **Caderno de Erros**."
@@ -756,20 +824,20 @@ with tab_simulado:
                         f"Resposta Q{idx}",
                         options=opts,
                         format_func=fmt,
-                        key=f"sim_r_{user_id}_{q['id']}_{idx}",
+                        key=f"sim_r_{concurso_id}_{user_id}_{q['id']}_{idx}",
                         label_visibility="collapsed",
                     )
-                    st.session_state[f"sim_answers_{user_id}"][q["id"]] = None if val == "BRANCO" else val
+                    st.session_state[f"sim_answers_{concurso_id}_{user_id}"][q["id"]] = None if val == "BRANCO" else val
 
             if st.button("🏁 Finalizar e Corrigir Simulado", type="primary", width="stretch"):
                 acertos = 0
                 erros = 0
                 brancos = 0
                 detalhes = []
-                tempo_total = int(time.time() - st.session_state[f"sim_start_ts_{user_id}"])
+                tempo_total = int(time.time() - st.session_state[f"sim_start_ts_{concurso_id}_{user_id}"])
 
                 for q in sim_qs:
-                    resp = st.session_state[f"sim_answers_{user_id}"].get(q["id"])
+                    resp = st.session_state[f"sim_answers_{concurso_id}_{user_id}"].get(q["id"])
                     gab = q["gabarito"]
                     if resp is None:
                         brancos += 1
@@ -801,15 +869,15 @@ with tab_simulado:
                     cur = conn.execute(
                         """
                         INSERT INTO simulados
-                        (user_id, nome, modo_banca, total_questoes, acertos, erros, em_branco, nota_liquida, tempo_total_seg, criado_em)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        (user_id, concurso_id, nome, modo_banca, total_questoes, acertos, erros, em_branco, nota_liquida, tempo_total_seg, criado_em)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                        (user_id, sim_meta["nome"], sim_meta["modo_banca"], len(sim_qs), acertos, erros, brancos, nota_liq, tempo_total, now),
+                        (user_id, concurso_id, sim_meta["nome"], sim_meta["modo_banca"], len(sim_qs), acertos, erros, brancos, nota_liq, tempo_total, now),
                     )
                     sim_id = cur.lastrowid
 
                 for q in sim_qs:
-                    resp = st.session_state[f"sim_answers_{user_id}"].get(q["id"])
+                    resp = st.session_state[f"sim_answers_{concurso_id}_{user_id}"].get(q["id"])
                     if resp is not None:
                         save_resposta(
                             user_id=user_id,
@@ -820,7 +888,7 @@ with tab_simulado:
                             simulado_id=sim_id,
                         )
 
-                st.session_state[f"sim_result_{user_id}"] = {
+                st.session_state[f"sim_result_{concurso_id}_{user_id}"] = {
                     "acertos": acertos,
                     "erros": erros,
                     "brancos": brancos,
@@ -831,7 +899,7 @@ with tab_simulado:
                 st.rerun()
 
         else:
-            res = st.session_state[f"sim_result_{user_id}"]
+            res = st.session_state[f"sim_result_{concurso_id}_{user_id}"]
             st.success(f"🏁 **Simulado Finalizado!** ({res['erros']} erros enviados automaticamente ao seu Caderno de Erros)")
             rm1, rm2, rm3, rm4 = st.columns(4)
             rm1.metric("Acertos", res["acertos"])
@@ -862,11 +930,11 @@ with tab_simulado:
 
             if st.button("🔄 Fazer Novo Simulado", type="primary"):
                 st.session_state[sim_active_key] = False
-                st.session_state[f"sim_result_{user_id}"] = None
+                st.session_state[f"sim_result_{concurso_id}_{user_id}"] = None
                 st.rerun()
 
 # =====================================================================
-# ABA 4: HISTÓRICO DE SIMULADOS (POR USUÁRIO)
+# ABA 4: HISTÓRICO DE SIMULADOS (POR USUÁRIO E CONCURSO)
 # =====================================================================
 with tab_hist:
     with get_conn() as conn:
@@ -875,14 +943,14 @@ with tab_hist:
             SELECT id, nome, modo_banca, total_questoes, acertos, erros, em_branco,
                    nota_liquida, tempo_total_seg, criado_em
             FROM simulados
-            WHERE user_id = ?
+            WHERE user_id = ? AND concurso_id = ?
             ORDER BY id DESC
             """,
             conn,
-            params=(user_id,),
+            params=(user_id, concurso_id),
         )
     if df_sims.empty:
-        st.info(f"O perfil **{active_user['nome']}** ainda não concluiu nenhum simulado cronometrado.")
+        st.info(f"O perfil **{active_user['nome']}** ainda não concluiu nenhum simulado cronometrado em **{cinfo['nome']}**.")
     else:
         df_sims["tempo_min"] = (df_sims["tempo_total_seg"] / 60.0).round(1)
         st.dataframe(

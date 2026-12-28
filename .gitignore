@@ -24,10 +24,12 @@ data/*.db-journal
 # Apostilas PDF geradas localmente pelo usuário (mantemos apenas a pasta via .gitkeep)
 apostilas_geradas/*.pdf
 
-# Arquivos temporários de coleta/inspeção de editais
+# Arquivos temporários de coleta/inspeção de editais e trilhas brutas locais
 data/editais/*_api.json
 data/editais/*_raw.txt
 data/editais/enfase14_literal.txt
+data/trilha_sefaz_ba_raw.txt
+data/trilha_*_raw.txt
 
 # Logs, editores e arquivos de sistema
 *.log

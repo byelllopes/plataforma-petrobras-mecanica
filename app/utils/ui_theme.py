@@ -1,11 +1,12 @@
-import os
-from datetime import date
 import streamlit as st
 from app.db import (
-    get_conn,
+    CONCURSO_DEFAULT,
+    CONCURSOS,
+    get_concurso_info,
+    get_concurso_progress_summary,
+    format_hours_short,
     init_db,
     list_usuarios,
-    get_usuario_by_id,
     create_usuario,
     verify_usuario_pin,
 )
@@ -23,6 +24,10 @@ CUSTOM_CSS = """
         color: #FFFFFF;
         margin-bottom: 1.4rem;
         box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+    .hero-banner.sefaz {
+        background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 60%, #0C4A6E 100%);
+        border-left: 6px solid #38BDF8;
     }
     .hero-banner h1 {
         color: #FFFFFF !important;
@@ -46,6 +51,11 @@ CUSTOM_CSS = """
         font-weight: 700;
         letter-spacing: 0.04em;
         margin-bottom: 0.5rem;
+    }
+    .hero-banner.sefaz .hero-badge {
+        background: rgba(56, 189, 248, 0.18);
+        color: #7DD3FC;
+        border: 1px solid rgba(56, 189, 248, 0.45);
     }
 
     /* Metric cards */
@@ -139,6 +149,11 @@ CUSTOM_CSS = """
     .tag-erro { background: #FEE2E2; color: #991B1B; }
     .tag-superado { background: #DCFCE7; color: #166534; }
     .tag-revisao { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+    .tag-teoria { background: #E0F2FE; color: #0369A1; }
+    .tag-exercicios { background: #DCFCE7; color: #166534; }
+    .tag-simulado { background: #FEF3C7; color: #92400E; }
+    .tag-atualizacao { background: #EDE9FE; color: #5B21B6; }
+    .tag-inativa { background: #F1F5F9; color: #64748B; border: 1px dashed #94A3B8; }
 
     /* Enunciado uniforme (evita quebrar 1ª frase como título desconexo) */
     .enunciado-box {
@@ -256,75 +271,24 @@ def inject_theme():
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
-def get_quick_stats(user_id: int) -> dict:
-    hoje = date.today().isoformat()
-    with get_conn() as conn:
-        prog = conn.execute(
-            """
-            SELECT
-                COUNT(*) AS total_sub,
-                SUM(teoria_ok) AS teoria_ok,
-                SUM(rev_24h_ok) AS rev24_ok,
-                SUM(rev_7d_ok) AS rev7_ok,
-                SUM(rev_30d_ok) AS rev30_ok,
-                SUM(questoes_ok) AS q_ok,
-                SUM(CASE WHEN proxima_revisao IS NOT NULL AND proxima_revisao != 'CONCLUIDO' AND proxima_revisao <= ? THEN 1 ELSE 0 END) AS rev_vencidas
-            FROM progresso_subtopicos
-            WHERE user_id = ?
-            """,
-            (hoje, user_id),
-        ).fetchone()
+def get_active_concurso_id() -> str:
+    cid = st.session_state.get("concurso_id", CONCURSO_DEFAULT)
+    if cid not in CONCURSOS:
+        cid = CONCURSO_DEFAULT
+        st.session_state["concurso_id"] = cid
+    return cid
 
-        q_stats = conn.execute(
-            """
-            SELECT
-                (SELECT COUNT(*) FROM questoes) AS total_questoes,
-                COUNT(*) AS total_respostas,
-                SUM(acertou) AS total_acertos
-            FROM respostas_usuario
-            WHERE user_id = ?
-            """,
-            (user_id,),
-        ).fetchone()
 
-        erros_pend = conn.execute(
-            "SELECT COUNT(*) FROM caderno_erros WHERE user_id = ? AND resolvido = 0",
-            (user_id,),
-        ).fetchone()[0]
-
-    total_sub = prog["total_sub"] or 1
-    pontos_max = total_sub * 5
-    pontos_atuais = (
-        (prog["teoria_ok"] or 0)
-        + (prog["rev24_ok"] or 0)
-        + (prog["rev7_ok"] or 0)
-        + (prog["rev30_ok"] or 0)
-        + (prog["q_ok"] or 0)
-    )
-    pct_geral = round(100.0 * pontos_atuais / pontos_max, 1)
-    pct_teoria = round(100.0 * (prog["teoria_ok"] or 0) / total_sub, 1)
-    tot_resp = q_stats["total_respostas"] or 0
-    tot_acert = q_stats["total_acertos"] or 0
-    taxa_acerto = round(100.0 * tot_acert / tot_resp, 1) if tot_resp else 0.0
-
-    return {
-        "total_subtopicos": total_sub,
-        "teoria_ok": prog["teoria_ok"] or 0,
-        "pct_teoria": pct_teoria,
-        "pct_geral": pct_geral,
-        "rev_vencidas": prog["rev_vencidas"] or 0,
-        "erros_pendentes": erros_pend or 0,
-        "total_questoes_banco": q_stats["total_questoes"] or 0,
-        "total_respostas": tot_resp,
-        "total_acertos": tot_acert,
-        "taxa_acerto": taxa_acerto,
-    }
+def get_quick_stats(user_id: int, concurso_id: str = None) -> dict:
+    cid = concurso_id or get_active_concurso_id()
+    return get_concurso_progress_summary(user_id, cid)
 
 
 def render_sidebar() -> dict:
     """
     Renderiza a barra lateral com seletor/cadastro multiusuário (com PIN opcional),
-    indicadores individuais de progresso e configuração opcional de Gemini API.
+    seletor de Concurso / Trilha Ativa (Petrobras | SEFAZ-BA), indicadores dinâmicos
+    de progresso e configuração isolada de GEMINI_API_KEY por sessão.
     Retorna o dicionário do usuário ativo (`id`, `nome`, `tem_pin`).
     """
     usuarios = list_usuarios()
@@ -335,14 +299,20 @@ def render_sidebar() -> dict:
         st.session_state["usuario_ativo_id"] = user_ids[0]
     if "unlocked_users" not in st.session_state:
         st.session_state["unlocked_users"] = set()
+    if "concurso_id" not in st.session_state or st.session_state["concurso_id"] not in CONCURSOS:
+        st.session_state["concurso_id"] = CONCURSO_DEFAULT
+
+    concurso_id = st.session_state["concurso_id"]
+    cinfo = get_concurso_info(concurso_id)
+    concurso_opts = list(CONCURSOS.keys())
 
     with st.sidebar:
         st.markdown(
-            """
+            f"""
             <div style="padding: 0.3rem 0 0.7rem 0; border-bottom: 1px solid #334155; margin-bottom: 0.75rem;">
-                <div style="color:#FDC82F; font-size:0.72rem; font-weight:700; letter-spacing:0.08em;">PETROBRAS • ÊNF. 14</div>
+                <div style="color:#FDC82F; font-size:0.72rem; font-weight:700; letter-spacing:0.08em;">{cinfo['sigla']}</div>
                 <div style="color:#FFFFFF; font-size:1.10rem; font-weight:800; line-height:1.25; margin-top:2px;">
-                    Eng. Equipamentos Jr.<br/><span style="color:#4ADE80;">Mecânica</span>
+                    {cinfo['titulo_sidebar']}<br/><span style="color:{cinfo['cor_destaque']};">{cinfo['subtitulo_sidebar']}</span>
                 </div>
             </div>
             """,
@@ -397,12 +367,39 @@ def render_sidebar() -> dict:
                 else:
                     st.error(msg)
 
+        # ===================== SELETOR DE CONCURSO / TRILHA ATIVA =====================
+        st.markdown("**🎯 Concurso / Trilha Ativa**")
+        sel_cid = st.selectbox(
+            "Concurso / Trilha Ativa",
+            options=concurso_opts,
+            index=concurso_opts.index(concurso_id),
+            format_func=lambda cid: CONCURSOS[cid]["nome"],
+            label_visibility="collapsed",
+            key="sidebar_concurso_select",
+        )
+        if sel_cid != st.session_state["concurso_id"]:
+            st.session_state["concurso_id"] = sel_cid
+            # Limpar filtros efêmeros de página para evitar disciplinas de outro concurso
+            for stale_key in ("q_selected_id", "q_idx", "q_nav_input", "q_filter_disc", "sala_disciplina_id"):
+                st.session_state.pop(stale_key, None)
+            st.rerun()
+
         st.divider()
 
-        # Estatísticas individuais do perfil ativo
-        stats = get_quick_stats(active_user["id"])
+        # Estatísticas individuais dinâmicas do perfil + concurso ativo
+        stats = get_quick_stats(active_user["id"], sel_cid)
         st.markdown(f"**Progresso ({active_user['nome']}):** `{stats['pct_geral']}%`")
         st.progress(min(1.0, stats["pct_geral"] / 100.0))
+
+        if stats["horas_totais_seg"] > 0:
+            st.markdown(
+                f"<div style='font-size:0.81rem; color:#CBD5E1; margin-bottom:0.45rem;'>"
+                f"⏱️ Horas: <b>{format_hours_short(stats['horas_estudadas_seg'])}</b> / "
+                f"{format_hours_short(stats['horas_totais_seg'])} (<code>{stats['pct_horas']}%</code>)<br/>"
+                f"🎬 Aulas: <b>{stats['aulas_concluidas']}</b> / {stats['aulas_totais']}"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
 
         if stats["rev_vencidas"] > 0:
             st.warning(f"⏰ **{stats['rev_vencidas']} revisões** pendentes hoje!")
@@ -414,7 +411,7 @@ def render_sidebar() -> dict:
 
         st.markdown(
             f"<div style='font-size:0.82rem; color:#94A3B8; margin-top:0.4rem;'>"
-            f"📚 Banco compartilhado: <b>{stats['total_questoes_banco']}</b> questões<br/>"
+            f"📚 Questões do concurso: <b>{stats['total_questoes_banco']}</b><br/>"
             f"🎯 Suas respostas: <b>{stats['total_respostas']}</b> ({stats['taxa_acerto']}% acerto)"
             f"</div>",
             unsafe_allow_html=True,
