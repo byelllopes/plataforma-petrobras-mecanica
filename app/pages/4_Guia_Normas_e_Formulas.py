@@ -7,6 +7,12 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+import importlib
+if "app.db" in sys.modules and not hasattr(sys.modules["app.db"], "get_concurso_info"):
+    importlib.reload(sys.modules["app.db"])
+if "app.utils.ui_theme" in sys.modules and not hasattr(sys.modules["app.utils.ui_theme"], "get_active_concurso_id"):
+    importlib.reload(sys.modules["app.utils.ui_theme"])
+
 from app.db import load_edital, get_all_disciplinas
 from app.utils.ui_theme import inject_theme, render_sidebar, get_active_concurso_id
 from app.utils.pdf_generator import load_teoria
